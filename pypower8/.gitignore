@@ -1,0 +1,3 @@
+# pypower8/.gitignore: generated output that must never be committed
+# (caches, downloads, scratch output from tests and validation runs)
+.cache*

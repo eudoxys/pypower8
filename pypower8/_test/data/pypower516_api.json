@@ -1,0 +1,2048 @@
+{
+ "_compat": {},
+ "bustypes": {
+  "bustypes": [
+   [
+    "bus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "gen",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "cplex_options": {
+  "cplex_options": [
+   [
+    "overrides",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "d2AIbr_dV2": {
+  "d2AIbr_dV2": [
+   [
+    "dIbr_dVa",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "dIbr_dVm",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Ibr",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Ybr",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "lam",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "d2ASbr_dV2": {
+  "d2ASbr_dV2": [
+   [
+    "dSbr_dVa",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "dSbr_dVm",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Sbr",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Cbr",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Ybr",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "lam",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "d2Ibr_dV2": {
+  "d2Ibr_dV2": [
+   [
+    "Ybr",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "lam",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "d2Sbr_dV2": {
+  "d2Sbr_dV2": [
+   [
+    "Cbr",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Ybr",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "lam",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "d2Sbus_dV2": {
+  "d2Sbus_dV2": [
+   [
+    "Ybus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "lam",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "dAbr_dV": {
+  "dAbr_dV": [
+   [
+    "dSf_dVa",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "dSf_dVm",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "dSt_dVa",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "dSt_dVm",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Sf",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "St",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "dIbr_dV": {
+  "dIbr_dV": [
+   [
+    "branch",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Yf",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Yt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "dSbr_dV": {
+  "dSbr_dV": [
+   [
+    "branch",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Yf",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Yt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "dSbus_dV": {
+  "dSbus_dV": [
+   [
+    "Ybus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "dcopf_solver": {
+  "dcopf_solver": [
+   [
+    "om",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "out_opt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "dcpf": {
+  "dcpf": [
+   [
+    "B",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Pbus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Va0",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ref",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "pv",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "pq",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "e2i_data": {
+  "e2i_data": [
+   [
+    "ppc",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "val",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ordering",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "dim",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "e2i_field": {
+  "e2i_field": [
+   [
+    "ppc",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "field",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ordering",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "dim",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "ext2int": {
+  "ext2int": [
+   [
+    "ppc",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "val_or_field",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "ordering",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "dim",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ],
+  "ext2int1": [
+   [
+    "bus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "gen",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "branch",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "areas",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "fdpf": {
+  "fdpf": [
+   [
+    "Ybus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Sbus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V0",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Bp",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Bpp",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ref",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "pv",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "pq",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "gausspf": {
+  "gausspf": [
+   [
+    "Ybus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Sbus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V0",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ref",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "pv",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "pq",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "get_reorder": {
+  "get_reorder": [
+   [
+    "A",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "idx",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "dim",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "gurobi_options": {
+  "gurobi_options": [
+   [
+    "overrides",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "hasPQcap": {
+  "hasPQcap": [
+   [
+    "gen",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "hilo",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "i2e_data": {
+  "i2e_data": [
+   [
+    "ppc",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "val",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "oldval",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ordering",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "dim",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "i2e_field": {
+  "i2e_field": [
+   [
+    "ppc",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "field",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ordering",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "dim",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "idx_area": {
+  "AREA_I": 0,
+  "PRICE_REF_BUS": 1
+ },
+ "idx_brch": {
+  "ANGMAX": 12,
+  "ANGMIN": 11,
+  "BR_B": 4,
+  "BR_R": 2,
+  "BR_STATUS": 10,
+  "BR_X": 3,
+  "F_BUS": 0,
+  "MU_ANGMAX": 20,
+  "MU_ANGMIN": 19,
+  "MU_SF": 17,
+  "MU_ST": 18,
+  "PF": 13,
+  "PT": 15,
+  "QF": 14,
+  "QT": 16,
+  "RATE_A": 5,
+  "RATE_B": 6,
+  "RATE_C": 7,
+  "SHIFT": 9,
+  "TAP": 8,
+  "T_BUS": 1
+ },
+ "idx_bus": {
+  "BASE_KV": 9,
+  "BS": 5,
+  "BUS_AREA": 6,
+  "BUS_I": 0,
+  "BUS_TYPE": 1,
+  "GS": 4,
+  "LAM_P": 13,
+  "LAM_Q": 14,
+  "MU_VMAX": 15,
+  "MU_VMIN": 16,
+  "NONE": 4,
+  "PD": 2,
+  "PQ": 1,
+  "PV": 2,
+  "QD": 3,
+  "REF": 3,
+  "VA": 8,
+  "VM": 7,
+  "VMAX": 11,
+  "VMIN": 12,
+  "ZONE": 10
+ },
+ "idx_cost": {
+  "COST": 4,
+  "MODEL": 0,
+  "NCOST": 3,
+  "POLYNOMIAL": 2,
+  "PW_LINEAR": 1,
+  "SHUTDOWN": 2,
+  "STARTUP": 1
+ },
+ "idx_gen": {
+  "APF": 20,
+  "GEN_BUS": 0,
+  "GEN_STATUS": 7,
+  "MBASE": 6,
+  "MU_PMAX": 21,
+  "MU_PMIN": 22,
+  "MU_QMAX": 23,
+  "MU_QMIN": 24,
+  "PC1": 10,
+  "PC2": 11,
+  "PG": 1,
+  "PMAX": 8,
+  "PMIN": 9,
+  "QC1MAX": 13,
+  "QC1MIN": 12,
+  "QC2MAX": 15,
+  "QC2MIN": 14,
+  "QG": 2,
+  "QMAX": 3,
+  "QMIN": 4,
+  "RAMP_10": 17,
+  "RAMP_30": 18,
+  "RAMP_AGC": 16,
+  "RAMP_Q": 19,
+  "VG": 5
+ },
+ "int2ext": {
+  "int2ext": [
+   [
+    "ppc",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "val_or_field",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "oldval",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "ordering",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "dim",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ],
+  "int2ext1": [
+   [
+    "i2e",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "bus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "gen",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "branch",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "areas",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "ipopt_options": {
+  "ipopt_options": [
+   [
+    "overrides",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "ipoptopf_solver": {
+  "eval_f": [
+   [
+    "x",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "user_data",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ],
+  "eval_g": [
+   [
+    "x",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "user_data",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ],
+  "eval_grad_f": [
+   [
+    "x",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "user_data",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ],
+  "eval_h": [
+   [
+    "x",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "lagrange",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "obj_factor",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "flag",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "user_data",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ],
+  "eval_jac_g": [
+   [
+    "x",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "flag",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "user_data",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ],
+  "ipoptopf_solver": [
+   [
+    "om",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "isload": {
+  "isload": [
+   [
+    "gen",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "loadcase": {
+  "loadcase": [
+   [
+    "casefile",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "return_as_obj",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "expect_gencost",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "expect_areas",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ],
+  "ppc_1to2": [
+   [
+    "gen",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "branch",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "makeAang": {
+  "makeAang": [
+   [
+    "baseMVA",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "branch",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "nb",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "makeApq": {
+  "makeApq": [
+   [
+    "baseMVA",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "gen",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "makeAvl": {
+  "makeAvl": [
+   [
+    "baseMVA",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "gen",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "makeAy": {
+  "makeAy": [
+   [
+    "baseMVA",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ng",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "gencost",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "pgbas",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "qgbas",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ybas",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "makeB": {
+  "makeB": [
+   [
+    "baseMVA",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "bus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "branch",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "alg",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "makeBdc": {
+  "makeBdc": [
+   [
+    "baseMVA",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "bus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "branch",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "makeSbus": {
+  "makeSbus": [
+   [
+    "baseMVA",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "bus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "gen",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "makeYbus": {
+  "makeYbus": [
+   [
+    "baseMVA",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "bus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "branch",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "mosek_options": {
+  "mosek_options": [
+   [
+    "overrides",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "newtonpf": {
+  "newtonpf": [
+   [
+    "Ybus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Sbus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V0",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ref",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "pv",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "pq",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "opf": {
+  "opf": [
+   [
+    "args",
+    "VAR_POSITIONAL",
+    false
+   ]
+  ]
+ },
+ "opf_args": {
+  "opf_args": [
+   [
+    "args",
+    "VAR_POSITIONAL",
+    false
+   ]
+  ],
+  "opf_args2": [
+   [
+    "args",
+    "VAR_POSITIONAL",
+    false
+   ]
+  ]
+ },
+ "opf_consfcn": {
+  "opf_consfcn": [
+   [
+    "x",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "om",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Ybus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Yf",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Yt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "il",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "args",
+    "VAR_POSITIONAL",
+    false
+   ]
+  ]
+ },
+ "opf_costfcn": {
+  "opf_costfcn": [
+   [
+    "x",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "om",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "return_hessian",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "opf_execute": {
+  "opf_execute": [
+   [
+    "om",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "opf_hessfcn": {
+  "opf_hessfcn": [
+   [
+    "x",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "lmbda",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "om",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Ybus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Yf",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Yt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "il",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "cost_mult",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "opf_model": {
+  "opf_model": "class"
+ },
+ "opf_setup": {
+  "opf_setup": [
+   [
+    "ppc",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "pfsoln": {
+  "pfsoln": [
+   [
+    "baseMVA",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "bus0",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "gen0",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "branch0",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Ybus",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Yf",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Yt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "V",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ref",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "pv",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "pq",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "pips": {
+  "pips": [
+   [
+    "f_fcn",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "x0",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "A",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "l",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "u",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "xmin",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "xmax",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "gh_fcn",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "hess_fcn",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "opt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "pipsopf_solver": {
+  "pipsopf_solver": [
+   [
+    "om",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "out_opt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "pipsver": {
+  "pipsver": [
+   [
+    "args",
+    "VAR_POSITIONAL",
+    false
+   ]
+  ]
+ },
+ "polycost": {
+  "polycost": [
+   [
+    "gencost",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Pg",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "der",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "ppoption": {
+  "ppoption": [
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "kw_args",
+    "VAR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "ppver": {
+  "ppver": [
+   [
+    "args",
+    "VAR_POSITIONAL",
+    false
+   ]
+  ]
+ },
+ "pqcost": {
+  "pqcost": [
+   [
+    "gencost",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ng",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "on",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "printpf": {
+  "printpf": [
+   [
+    "baseMVA",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "bus",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "gen",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "branch",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "f",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "success",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "et",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "fd",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "qps_cplex": {
+  "qps_cplex": [
+   [
+    "H",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "c",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "A",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "l",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "u",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "xmin",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "xmax",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "x0",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "opt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "qps_gurobi": {
+  "qps_gurobi": [
+   [
+    "H",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "c",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "A",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "l",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "u",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "xmin",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "xmax",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "x0",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "opt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "qps_ipopt": {
+  "qps_ipopt": [
+   [
+    "H",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "c",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "A",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "l",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "u",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "xmin",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "xmax",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "x0",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "opt",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "qps_mosek": {
+  "qps_mosek": [
+   [
+    "H",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "c",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "A",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "l",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "u",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "xmin",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "xmax",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "x0",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "opt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "qps_pips": {
+  "qps_pips": [
+   [
+    "H",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "c",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "A",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "l",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "u",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "xmin",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "xmax",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "x0",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "opt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "qps_pypower": {
+  "qps_pypower": [
+   [
+    "H",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "c",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "A",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "l",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "u",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "xmin",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "xmax",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "x0",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "opt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "run_userfcn": {
+  "run_userfcn": [
+   [
+    "userfcn",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "stage",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "args2",
+    "VAR_POSITIONAL",
+    false
+   ]
+  ]
+ },
+ "runopf": {
+  "runopf": [
+   [
+    "casedata",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "fname",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "solvedcase",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "runpf": {
+  "runpf": [
+   [
+    "casedata",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "ppopt",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "fname",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "solvedcase",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "savecase": {
+  "print_sparse": [
+   [
+    "fd",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "varname",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "A",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ],
+  "savecase": [
+   [
+    "fname",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "ppc",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "comment",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ],
+   [
+    "version",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "set_reorder": {
+  "set_reorder": [
+   [
+    "A",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "B",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "idx",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "dim",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ },
+ "totcost": {
+  "totcost": [
+   [
+    "gencost",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "Pg",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "update_mupq": {
+  "update_mupq": [
+   [
+    "baseMVA",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "gen",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "mu_PQh",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "mu_PQl",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "data",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ]
+ },
+ "util": {
+  "feval": [
+   [
+    "func",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "args",
+    "VAR_POSITIONAL",
+    false
+   ],
+   [
+    "kw_args",
+    "VAR_KEYWORD",
+    false
+   ]
+  ],
+  "have_fcn": [
+   [
+    "name",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ]
+  ],
+  "sub2ind": [
+   [
+    "shape",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "I",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "J",
+    "POSITIONAL_OR_KEYWORD",
+    false
+   ],
+   [
+    "row_major",
+    "POSITIONAL_OR_KEYWORD",
+    true
+   ]
+  ]
+ }
+}

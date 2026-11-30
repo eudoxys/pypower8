@@ -1,16 +1,20 @@
 # CLAUDE.md
 
-Guidance for Claude when working in the `eudoxys/{{{PACKAGE}}}` repository.
+Guidance for Claude when working in the `eudoxys/pypower8` repository.
 General Eudoxys package conventions are in the `eudoxys-package` skill; this
 file records only what is specific to this package.
 
 ## What this is
 
-One paragraph: purpose, Python version, maturity, main inputs/outputs.
+A Python 3.12 port of the MATPOWER 8.1 legacy core (power flow, DC power
+flow, AC and DC OPF with MIPS) that keeps the PYPOWER 5.1.16 API, so it can
+replace the PYPOWER copy vendored in `arras` (`arras._pypower`). Inputs are
+MATPOWER/PYPOWER case dicts or files; outputs are PYPOWER result dicts.
+Maturity: alpha; validated against MATPOWER 8.1 on 14 cases.
 
-- Docs site: https://www.eudoxys.com/{{{PACKAGE}}} (pdoc from docstrings)
+- Docs site: https://www.eudoxys.com/pypower8 (pdoc from docstrings)
 - Maintainer: David P. Chassin
-- CLI entry point: `{{{PACKAGE}}}` -> `{{{PACKAGE}}}.cli:main`
+- CLI entry point: `pypower8` -> `pypower8.cli:main`
 
 ## Where things are
 
@@ -19,37 +23,77 @@ One paragraph: purpose, Python version, maturity, main inputs/outputs.
 - `DESIGN.md`: agreed design, numbered decisions, and planned modules. Follow
   its decisions; ask before departing from one.
 
-Sibling Eudoxys dependencies and what each provides.
+No sibling Eudoxys dependencies. Third-party: numpy, scipy.
 
 ## Core conventions
 
-Patterns every module follows (base classes, caching, argument names,
-column/field naming, units and sign conventions, index/time conventions,
-how missing data is handled).
+- **Module per function, PYPOWER names.** Each public function lives in a
+  module of the same name (`pypower8.runpf.runpf`). Never rename a module,
+  remove a function, reorder or rename parameters, or add a parameter
+  without a default: `_test/test_compat.py` checks this against
+  `_test/data/pypower516_api.json`. Do not re-export these functions from
+  `__init__.py` (decision #9).
+- **Results follow MATPOWER 8.1 legacy core**, not MATPOWER's default
+  MP-Core and not PYPOWER 5.1, where they differ (decision #3). Record every
+  result change from PYPOWER in the package docstring.
+- **Indexes are 0-based** internally; case files keep MATPOWER's 1-based bus
+  numbers, and `ext2int`/`int2ext` convert.
+- **Fast paths are private modules**: `_jacobian.py` (power flow
+  derivatives on the Ybus pattern), `_acopf.py` (AC OPF constraints,
+  derivatives, Hessian), `_newton.py` (Newton formulations), `_common.py`
+  (linear solver, Sbus helpers), `_mcase.py` (`.m` reader). The PYPOWER
+  public functions they replace (`opf_consfcn`, `opf_hessfcn`, `dSbus_dV`,
+  ...) remain for API compatibility.
+- **Sparse matrices** are built in COO form once and filled by gather or
+  `bincount` each iteration; avoid `scipy.sparse` construction inside
+  iteration loops.
+- Headers: files derived from MATPOWER/PYPOWER keep the PSERC copyright
+  lines and name `LICENSE_MATPOWER` / `LICENSE_PYPOWER`.
 
 ## Style
 
-House style details that differ from defaults.
+Vendored PYPOWER modules keep their original style (`from numpy import ...`,
+`##` comments). New and rewritten modules use `import numpy as np`, pdoc
+docstrings with dashed section underlines, and f-strings.
 
 ## Build, test, docs
 
 ```bash
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install --upgrade pip && pip install -e . pytest
-pytest
+pytest                                            # ~5 s, no network
+python -m pypower8._validate.validate_reference   # ~10 s, vs MATPOWER 8.1
+python -m pypower8._validate.benchmark            # ~6 min, needs arras or PYPOWER
 make docs
 ```
 
-What is slow, what needs network or credentials, what CI runs.
+CI runs pylint (informational) and pytest with coverage. Validation and
+benchmark are run by hand; the MATPOWER reference data are regenerated with
+Octave and `_validate/make_reference.m`.
 
 ## Known rough edges (don't "fix" silently; mention or ask)
 
-- ...
+- `ext2int`, `int2ext`, `opf_model`, `opf_setup`, and `dcopf_solver` are
+  still PYPOWER 5.1 code (deep copies, dense intermediate matrices). They
+  dominate the DC OPF time, which is only about 1.2 times faster than
+  PYPOWER.
+- The AC OPF supports only polar voltages with power balance; MATPOWER's
+  `opf.current_balance` and `opf.v_cartesian` are not ported.
+- The IPOPT, CPLEX, MOSEK, and Gurobi interfaces are PYPOWER 5.1 code and
+  are untested.
+- `case4gs` with Q limits fails in both MATPOWER 8.1 and pypower8 (the case
+  has no feasible Q limit solution); `case2383wp` DC OPF does not converge
+  with MIPS in either.
 
 ## Working rules
 
-- What must not be committed; which checked-in data is curated.
-- What to update when a public API changes (docstring example, README,
-  `DESIGN.md`).
+- Do not commit generated output (`docs/`, coverage, benchmark scratch).
+  `_validate/data/*.csv.gz` and `matpower81_summary.csv` are generated by
+  `make_reference.m`; `validation_results.csv` and `benchmark_results*.csv`
+  by the scripts. `_test/data/` files are copied from MATPOWER 8.1 `lib/t`.
+- When a public signature, option, or result changes, update the module
+  docstring, the package docstring, the README, and `DESIGN.md`.
+- After changing a solver, re-run the validation and update the numbers in
+  `_validate/README.md`.
 - Update `MANIFEST.md` when adding, moving, or deleting files.
-- The conventional small test case; avoid full rebuilds unprompted.
+- Conventional small test case: `case9` (or `_test/data/t_case9_opf.m`).

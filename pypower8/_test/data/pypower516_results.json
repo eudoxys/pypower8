@@ -1,0 +1,148 @@
+{
+ "ppoption": [
+  "CPF_ADAPT_STEP",
+  "CPF_ERROR_TOL",
+  "CPF_PARAMETERIZATION",
+  "CPF_PLOT_BUS",
+  "CPF_PLOT_LEVEL",
+  "CPF_STEP",
+  "CPF_STEP_MAX",
+  "CPF_STEP_MIN",
+  "CPF_STOP_AT",
+  "CPF_USER_CALLBACK",
+  "CPF_USER_CALLBACK_ARGS",
+  "ENFORCE_Q_LIMS",
+  "OPF_ALG",
+  "OPF_ALG_DC",
+  "OPF_FLOW_LIM",
+  "OPF_IGNORE_ANG_LIM",
+  "OPF_VIOLATION",
+  "OUT_ALL",
+  "OUT_ALL_LIM",
+  "OUT_AREA_SUM",
+  "OUT_BRANCH",
+  "OUT_BUS",
+  "OUT_GEN",
+  "OUT_LINE_LIM",
+  "OUT_PG_LIM",
+  "OUT_QG_LIM",
+  "OUT_SYS_SUM",
+  "OUT_V_LIM",
+  "PDIPM_COMPTOL",
+  "PDIPM_COSTTOL",
+  "PDIPM_FEASTOL",
+  "PDIPM_GRADTOL",
+  "PDIPM_MAX_IT",
+  "PF_ALG",
+  "PF_DC",
+  "PF_MAX_IT",
+  "PF_MAX_IT_FD",
+  "PF_MAX_IT_GS",
+  "PF_TOL",
+  "RETURN_RAW_DER",
+  "SCPDIPM_RED_IT",
+  "VERBOSE"
+ ],
+ "runopf": {
+  "areas": "ndarray",
+  "baseMVA": "float",
+  "branch": "ndarray",
+  "bus": "ndarray",
+  "et": "float",
+  "f": "float64",
+  "gen": "ndarray",
+  "gencost": "ndarray",
+  "lin": [
+   "mu"
+  ],
+  "mu": [
+   "lin",
+   "nln",
+   "var"
+  ],
+  "nln": [
+   "mu"
+  ],
+  "om": "opf_model",
+  "order": [
+   "areas",
+   "branch",
+   "bus",
+   "gen",
+   "int",
+   "state"
+  ],
+  "raw": [
+   "info",
+   "output",
+   "pimul",
+   "xr"
+  ],
+  "success": "bool",
+  "var": [
+   "mu",
+   "val"
+  ],
+  "version": "str",
+  "x": "ndarray"
+ },
+ "runopf_dc": {
+  "areas": "ndarray",
+  "baseMVA": "float",
+  "branch": "ndarray",
+  "bus": "ndarray",
+  "et": "float",
+  "f": "float64",
+  "gen": "ndarray",
+  "gencost": "ndarray",
+  "lin": [
+   "mu"
+  ],
+  "mu": [
+   "lin",
+   "var"
+  ],
+  "om": "opf_model",
+  "order": [
+   "areas",
+   "branch",
+   "bus",
+   "gen",
+   "int",
+   "state"
+  ],
+  "raw": [
+   "info",
+   "output",
+   "pimul",
+   "xr"
+  ],
+  "success": "bool",
+  "var": [
+   "mu",
+   "val"
+  ],
+  "version": "str",
+  "x": "ndarray"
+ },
+ "runpf": {
+  "areas": "ndarray",
+  "baseMVA": "float",
+  "branch": "ndarray",
+  "bus": "ndarray",
+  "et": "float",
+  "gen": "ndarray",
+  "gencost": "ndarray",
+  "order": [
+   "areas",
+   "branch",
+   "bus",
+   "gen",
+   "int",
+   "state"
+  ],
+  "success": "int",
+  "version": "str"
+ },
+ "runpf_len": 2
+}

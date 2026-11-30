@@ -1,90 +1,113 @@
-# eudoxys/{{{PACKAGE}}} — package design (draft 1)
+# eudoxys/pypower8 — package design (draft 1)
 
-Status: draft, YYYY-MM-DD
+Status: draft, 2026-11-30 (first port: power flow and OPF core)
 
 ## Purpose
 
-What the package models or provides, from which sources, at what resolution.
-What is excluded and where that lives instead. Coverage (period, region).
+`pypower8` ports the MATPOWER 8.1 legacy core to Python with the API of
+PYPOWER 5.1.16, so it can replace the PYPOWER copy vendored in `arras`
+(`arras._pypower`) without code changes. The goals are speed and
+robustness: return the MATPOWER 8.1 results, solve faster than PYPOWER, and
+not fail on cases PYPOWER fails on.
+
+In scope: AC power flow (Newton variants, fast-decoupled, Gauss-Seidel,
+implicit Z-bus Gauss), DC power flow, Q limit enforcement, ZIP loads, AC and
+DC OPF with MIPS, user costs and constraints, case I/O, printing.
+
+Excluded for now: continuation power flow, `uopf`, the MP-Core framework
+(MATPOWER `run_pf`/`run_opf` and its classes), MOST, SDP_PF, and new
+interfaces to external solvers.
 
 ## Decisions settled
 
-Numbers are permanent: add `Nb` rows for related later decisions; edit a
-reversed decision in place and note the date.
-
 | # | Decision |
 |---|---|
-| 1 | ... |
+| 1 | The public API is that of PYPOWER 5.1.16 as vendored in `arras`: same module names, function names, parameter names and order, case format, `ppoption` keys, and result dict keys. New parameters are added only at the end with defaults. |
+| 2 | Port the MATPOWER 8.1 **legacy core** (`runpf.m`, `opf.m`, `mips.m`, ...), not MP-Core. It maps one-to-one onto the PYPOWER modules. |
+| 3 | Where MATPOWER 8.1 changed results from MATPOWER 5 (Q limits keep gens in service, DC OPF sets Vm = 1, OPF start point, ZIP loads), follow MATPOWER 8.1 and list the change in the package docstring. |
+| 4 | Fix PYPOWER bugs that change results (integer array truncation, dropped `fparm`, unapplied sparse `A`/`N` reordering, crash when no branch has a flow limit) rather than reproduce them. |
+| 5 | Speed comes from building sparse structures once and filling values by gather or `bincount` (power flow Jacobian on the Ybus pattern, OPF Jacobian and Hessian templates), closed-form branch derivatives, and SuperLU with minimum degree ordering on A'+A for the power flow. No compiled extensions; numpy and scipy only. |
+| 6 | MATPOWER 8.1 option names are added to `ppoption` in PYPOWER style (`PF_CURRENT_BALANCE`, `PF_V_CARTESIAN`, `PF_NR_LIN_SOLVER`, `PF_MAX_IT_ZG`, `OPF_USE_VG`, `MIPS_STEP_CONTROL`, `MIPS_LINSOLVER`, `EXP_SYS_WIDE_ZIP_LOADS_PW/QW`); `PF_ALG` accepts MATPOWER names (`'NR-IC'`, `'FDXB'`, ...). |
+| 7 | `loadcase` reads MATPOWER `.m` case files (and `.m.gz`) directly with a safe parser, so MATPOWER's test cases are used without conversion. |
+| 8 | Validation compares with MATPOWER 8.1 results computed by Octave (`_validate/make_reference.m`); the benchmark compares with PYPOWER 5.1 on identical case data. Both are run by hand, not in CI. |
+| 9 | Solver functions are not re-exported from `pypower8/__init__.py`; doing so would replace the module attribute and break `import pypower8.runpf as m`. |
+| 10 | The MATPOWER 8.1 tests (`t_pf_ac`, `t_pf_dc`, parts of `t_opf_mips`, `t_opf_dc_mips`) are ported with their reference `.mat` files and tolerances. |
 
-## Conventions inherited from `eudoxys/<sibling>`
+## Conventions inherited
 
-- ...
+- Eudoxys package layout, CI, docs, and manifest rules (`eudoxys-package`
+  skill).
+- MATPOWER case format and units (MW, MVAr, p.u., degrees, $/MWh).
 
 ## Module layout
 
 ```
-{{{PACKAGE}}}/
-  module.py         Class: what it holds, Class(args)
+pypower8/
+  # entry points (PYPOWER API)
+  runpf.py rundcpf.py      power flow: runpf(casedata, ppopt, fname, solvedcase)
+  runopf.py rundcopf.py    OPF: runopf(casedata, ppopt, fname, solvedcase)
+  opf.py                   opf(casedata, A, l, u, ppopt, N, fparm, H, Cw, ...)
+  ppoption.py              options dict
+  loadcase.py savecase.py  case I/O (.py, .mat, .m, .m.gz)
+  printpf.py               MATPOWER text report
+  # power flow
+  newtonpf.py              polar power balance Newton (fast path)
+  newtonpf_[SI]_*.py       other Newton formulations (via _newton.py)
+  fdpf.py gausspf.py zgausspf.py dcpf.py
+  makeYbus.py makeSbus.py makeSdzip.py makeB.py makeBdc.py bustypes.py pfsoln.py
+  dSbus_dV.py dImis_dV.py d*br*_dV*.py   derivatives (PYPOWER API)
+  # OPF
+  opf_setup.py opf_model.py opf_execute.py opf_args.py
+  pipsopf_solver.py        AC OPF with MIPS (uses _acopf.ACOPF)
+  dcopf_solver.py qps_pips.py pips.py pipsver.py
+  opf_costfcn.py opf_consfcn.py opf_hessfcn.py   PYPOWER API (not used by the solver)
+  # data
+  case*.py idx_*.py caseformat.py
+  # private
+  _acopf.py _jacobian.py _newton.py _common.py _mcase.py
   # planned
-  future.py         Future: what it will hold
+  runcpf.py                continuation power flow
 ```
 
-### Constructor and columns
+## Contracts
 
-Every data object has the same constructor,
-
-```python
-Class(arg:str,...,*,refresh:bool=False)
-```
-
-and returns ...
-
-| class | columns |
-|---|---|
-| `Class` | `name_UNITS`, ... |
-
-How composed objects combine their parts.
-
-## Sources
-
-| output | primary source | fallback | anchor/reconciliation |
-|---|---|---|---|
+- `runpf(casedata, ppopt=None, fname='', solvedcase='')` returns
+  `(results, success)`; `results` has the PYPOWER keys plus `iterations`.
+- `runopf(...)`, `rundcopf(...)`, `opf(...)` return the PYPOWER results
+  dict (`f`, `x`, `mu`, `var`, `lin`, `nln`, `raw`, `om`, `success`, `et`).
+- Case arrays are float `numpy` arrays with the `idx_*` column layout.
 
 ## Method
 
-1. **Step.** ...
+1. Load and copy the case once (`loadcase`), convert to internal indexing
+   (`ext2int`).
+2. Power flow: build Ybus, Sbus (with ZIP loads), solve with the selected
+   algorithm, repeat for Q limits, compute flows (`pfsoln`).
+3. OPF: build the OPF model (`opf_setup`), solve with MIPS (`pips`) using
+   `_acopf.ACOPF` for constraints, gradients, and Hessian.
+4. Convert back (`int2ext`), print, save.
 
-State whether differences from reference totals are forced or reported.
-
-## Outputs
-
-### `table_name`
-
-Key: `(...)`.
-
-| column | dtype | notes |
-|---|---|---|
-
-Example rows (values are illustrative only):
-
-```
-...
-```
-
-## Files and formats
-
-Naming, partitioning, format rule. Size estimates (to confirm on real data).
+Differences from MATPOWER 8.1 are reported in `_validate/README.md`, not
+forced to match.
 
 ## Dependencies and gaps in sibling packages
 
 | need | status |
 |---|---|
-| ... | `sibling.Class` ✔ / eudoxys/sibling PR #N (open) / none; new `module.py` |
+| none | numpy, scipy only |
 
 ## Known issues to handle
 
-- Data quirks; assumptions (labeled as such, with how to override them).
+- PYPOWER code still used in `ext2int`, `int2ext`, `opf_model`,
+  `opf_setup`, `dcopf_solver` makes copies and dense intermediates; the DC
+  OPF speedup is small until these are rewritten.
+- MATPOWER 8.1 defaults to MP-Core, whose results differ slightly from the
+  legacy core (DC `Qg = 0`, OPF iteration counts). The reference data were
+  generated with the default (MP-Core); the comparison skips `Qg` in DC runs.
 
 ## Open questions
 
-None at this time.
+1. Should arras switch its imports to `pypower8` directly, or keep a thin
+   `arras._pypower` shim that re-exports `pypower8` modules?
+2. Which of the excluded features (continuation power flow, `uopf`) does
+   arras or its users need next?
