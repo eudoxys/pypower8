@@ -1,40 +1,48 @@
-<!--
-Template for a new Eudoxys package; delete this comment once filled in.
-Follow the eudoxys-package skill (github.com/eudoxys/claude), section 13.
+[![Validation](https://github.com/eudoxys/pypower8/actions/workflows/validate.yaml/badge.svg)](https://github.com/eudoxys/pypower8/actions/workflows/validate.yaml)
+[![Documentation](https://github.com/eudoxys/pypower8/actions/workflows/deploy-pages.yaml/badge.svg)](https://github.com/eudoxys/pypower8/actions/workflows/deploy-pages.yaml)
 
-1. Replace these placeholders in every file:
-     {{{PACKAGE}}}              package/repo/import name, e.g. loads
-     {{{PACKAGE_UPPER}}}        the same in upper case, for env vars, e.g. LOADS
-     {{{PACKAGE_DESCRIPTION}}}  one-line description
-     {{{YEAR}}}                 year, for COPYRIGHT.md and the citation in __init__.py
-   and rename the {{{PACKAGE}}}/ folder to the package name.
-2. Fill in the prose placeholders in README.md, CLAUDE.md, DESIGN.md (or
-   delete it if the design fits in the package docstring), and TODO.md.
-3. Enable GitHub Pages (source: GitHub Actions).
-4. Run `pytest`, `make docs`, and `python .github/check_manifest.py`.
--->
+MATPOWER 8.1 power flow and optimal power flow in Python, API-compatible with PYPOWER
 
-[![Validation](https://github.com/eudoxys/{{{PACKAGE}}}/actions/workflows/validate.yaml/badge.svg)](https://github.com/eudoxys/{{{PACKAGE}}}/actions/workflows/validate.yaml)
-[![Documentation](https://github.com/eudoxys/{{{PACKAGE}}}/actions/workflows/deploy-pages.yaml/badge.svg)](https://github.com/eudoxys/{{{PACKAGE}}}/actions/workflows/deploy-pages.yaml)
-
-{{{PACKAGE_DESCRIPTION}}}
-
-One paragraph: what `{{{PACKAGE}}}` produces, from what inputs, and for whom.
+`pypower8` is a Python port of the MATPOWER 8.1 power flow and optimal power
+flow code. It keeps the module names, function signatures, case format,
+options, and result dicts of PYPOWER 5.1.16 (the MATPOWER 5 port), so code
+that uses PYPOWER, including the copy vendored in `arras` as
+`arras._pypower`, can switch by changing the import prefix. Compared with
+PYPOWER 5.1 it adds the MATPOWER 8.1 algorithms (Newton variants with
+current balance and cartesian voltages, implicit Z-bus Gauss, ZIP loads,
+MIPS 1.5), returns the MATPOWER 8.1 results on the MATPOWER test cases, and
+solves faster on the same case data: about 2 to 5 times for Newton power
+flow, 10 to 20 times for Gauss-Seidel, and 7 to 30 times for the AC OPF on
+the IEEE and MATPOWER cases from 9 to 2383 buses. It also solves AC OPF
+cases on which PYPOWER 5.1 stops with an error
+(see [`pypower8/_validate/README.md`](pypower8/_validate/README.md)).
 
 # Documentation
 
-See https://www.eudoxys.com/{{{PACKAGE}}}
+See https://www.eudoxys.com/pypower8
 
 # Installation
 
 Install using Eudoxys Package Manager:
 
     pip install --upgrade git+https://github.com/eudoxys/epm
-    epm install {{{PACKAGE}}}
+    epm install pypower8
 
 Install using `pip`:
 
-    pip install git+https://github.com/eudoxys/{{{PACKAGE}}}
+    pip install git+https://github.com/eudoxys/pypower8
+
+# Replacing PYPOWER
+
+Change the import prefix; no other change is needed:
+
+    # before
+    from arras._pypower.runpf import runpf
+    # after
+    from pypower8.runpf import runpf
+
+The results can differ from PYPOWER 5.1 where MATPOWER 8.1 changed or
+fixed behavior; the package documentation lists these differences.
 
 # Maintenance
 
@@ -47,23 +55,38 @@ Install using `pip`:
     pip install -e . pytest
     pytest
 
-Note any credentials or downloads the tests need and link to
-[`{{{PACKAGE}}}/_test/README.md`]({{{PACKAGE}}}/_test/README.md).
+The tests need no network or credentials and run in about 5 seconds. See
+[`pypower8/_test/README.md`](pypower8/_test/README.md).
 
-## Cache build
+## Validate and benchmark
 
-(If the package caches data) how to rebuild, back up, and restore the cache,
-and how long a full rebuild takes.
+    python -m pypower8._validate.validate_reference
+    python -m pypower8._validate.benchmark
+
+The validation compares with MATPOWER 8.1 results stored in
+`pypower8/_validate/data` (about 10 s). The benchmark needs PYPOWER 5.1
+(`arras` or the `PYPOWER` PyPI package) and takes about 5 minutes. See
+[`pypower8/_validate/README.md`](pypower8/_validate/README.md).
 
 # Examples
 
 ## Command line
 
-    {{{PACKAGE}}} print ...
+    pypower8 pf case9 -q
+
+outputs
+
+    case9 pf: converged in 4 iterations, 0.004 s
 
 ## Python
 
-    from {{{PACKAGE}}} import Class
-    print(Class(...))
+    from pypower8.runopf import runopf
+    from pypower8.ppoption import ppoption
+    from pypower8.case30 import case30
 
-with its real output.
+    results = runopf(case30(), ppoption(VERBOSE=0, OUT_ALL=0))
+    print(results["success"], round(results["f"], 4), results["raw"]["output"]["iterations"])
+
+outputs
+
+    True 576.8923 15

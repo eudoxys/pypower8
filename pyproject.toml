@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.package-data]
 # list every file pattern the package reads at run time
-"{{{PACKAGE}}}" = ["*.py"]
+"pypower8" = ["*.py", "LICENSE_*", "_test/data/*", "_validate/*.m", "_validate/*.md", "_validate/data/*.csv", "_validate/data/*.csv.gz", "_validate/data/cases/*.m.gz"]
 
 [tool.setuptools.dynamic]
 dependencies = {file=["requirements.txt"]}
 
 [project]
-name = "{{{PACKAGE}}}"
+name = "pypower8"
 version = "0.0.0" # 0.0.0 = unreleased (hidden by `epm index`)
-description = "{{{PACKAGE_DESCRIPTION}}}"
+description = "MATPOWER 8.1 power flow and optimal power flow in Python, API-compatible with PYPOWER"
 authors = [
     {name = "David P. Chassin <dchassin@eudoxys.com>"},
     ]
@@ -21,27 +21,44 @@ maintainers = [
     ]
 readme = "README.md"
 requires-python = "== 3.12.*" # must match the CI python version
-keywords = ["eudoxys","python"] # "eudoxys" marks an official Eudoxys release
+keywords = ["eudoxys","python","power flow","optimal power flow","matpower","pypower"] # "eudoxys" marks an official Eudoxys release
 license-files = ["LICENSE"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3 :: Only",
-    "Topic :: Software Development :: Libraries",
+    "Topic :: Scientific/Engineering",
+    "License :: OSI Approved :: MIT License",
     ]
 dynamic = ["dependencies"]
 
 [project.urls]
-Homepage = "https://github.com/eudoxys/{{{PACKAGE}}}"
-Documentation = "https://www.eudoxys.com/{{{PACKAGE}}}"
-Repository = "https://github.com/eudoxys/{{{PACKAGE}}}.git"
-Issues = "https://github.com/eudoxys/{{{PACKAGE}}}/issues"
+Homepage = "https://github.com/eudoxys/pypower8"
+Documentation = "https://www.eudoxys.com/pypower8"
+Repository = "https://github.com/eudoxys/pypower8.git"
+Issues = "https://github.com/eudoxys/pypower8/issues"
 
 [project.scripts]
-"{{{PACKAGE}}}" = "{{{PACKAGE}}}.cli:main" # omit if there is no CLI
+"pypower8" = "pypower8.cli:main" # omit if there is no CLI
 
 [tool.pytest.ini_options]
-testpaths = ["{{{PACKAGE}}}/_test"]
+testpaths = ["pypower8/_test"]
 markers = [
     "network: downloads external data (slow on an empty cache)",
     ]
+
+# Test coverage (CI runs `pytest --cov`; needs pytest-cov)
+[tool.coverage.run]
+source_pkgs = ["pypower8"]
+omit = ["*/pypower8/_test/*"]
+branch = true
+relative_files = true
+
+[tool.coverage.paths]
+# CI installs non-editable: report site-packages files as the source tree
+source = ["pypower8/","*/site-packages/pypower8/"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+precision = 1
