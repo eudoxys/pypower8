@@ -18,6 +18,8 @@ from pypower8.dSbr_dV import dSbr_dV
 from pypower8.dIbr_dV import dIbr_dV
 from pypower8.d2AIbr_dV2 import d2AIbr_dV2
 from pypower8.d2ASbr_dV2 import d2ASbr_dV2
+from pypower8.d2Sbr_dV2 import d2Sbr_dV2
+from pypower8._common import flow_lim, FLOW_LIM_P, FLOW_LIM_I, FLOW_LIM_P2
 from pypower8.opf_costfcn import opf_costfcn
 from pypower8.opf_consfcn import opf_consfcn
 
@@ -164,7 +166,8 @@ def opf_hessfcn(x, lmbda, om, Ybus, Yf, Yt, ppopt, il=None, cost_mult=1.0):
     nmu = int(len(lmbda["ineqnonlin"]) / 2)
     muF = lmbda["ineqnonlin"][:nmu]
     muT = lmbda["ineqnonlin"][nmu:nmu + nmu]
-    if ppopt['OPF_FLOW_LIM'] == 2:       ## current
+    lim = flow_lim(ppopt)
+    if lim == FLOW_LIM_I:                ## current
         dIf_dVa, dIf_dVm, dIt_dVa, dIt_dVm, If, It = dIbr_dV(branch, Yf, Yt, V)
         Hfaa, Hfav, Hfva, Hfvv = d2AIbr_dV2(dIf_dVa, dIf_dVm, If, Yf, V, muF)
         Htaa, Htav, Htva, Htvv = d2AIbr_dV2(dIt_dVa, dIt_dVm, It, Yt, V, muT)
@@ -177,7 +180,10 @@ def opf_hessfcn(x, lmbda, om, Ybus, Yf, Yt, ppopt, il=None, cost_mult=1.0):
         Ct = sparse((ones(nl2), (arange(nl2), t)), (nl2, nb))
         dSf_dVa, dSf_dVm, dSt_dVa, dSt_dVm, Sf, St = \
                 dSbr_dV(branch[il,:], Yf, Yt, V)
-        if ppopt['OPF_FLOW_LIM'] == 1:     ## real power
+        if lim == FLOW_LIM_P:              ## real power
+            Hfaa, Hfav, Hfva, Hfvv = (H.real for H in d2Sbr_dV2(Cf, Yf, V, muF))
+            Htaa, Htav, Htva, Htvv = (H.real for H in d2Sbr_dV2(Ct, Yt, V, muT))
+        elif lim == FLOW_LIM_P2:           ## square of real power
             Hfaa, Hfav, Hfva, Hfvv = d2ASbr_dV2(dSf_dVa.real, dSf_dVm.real,
                                                 Sf.real, Cf, Yf, V, muF)
             Htaa, Htav, Htva, Htvv = d2ASbr_dV2(dSt_dVa.real, dSt_dVm.real,

@@ -23,6 +23,7 @@ from pypower8.idx_brch import F_BUS, T_BUS, BR_R, BR_X, BR_B, RATE_A, \
 from pypower8.isload import isload
 from pypower8.run_userfcn import run_userfcn
 from pypower8.ppoption import ppoption
+from pypower8._common import flow_lim, FLOW_LIM_P, FLOW_LIM_I, FLOW_LIM_P2
 
 
 def printpf(baseMVA, bus=None, gen=None, branch=None, f=None, success=None,
@@ -638,11 +639,12 @@ def printpf(baseMVA, bus=None, gen=None, branch=None, f=None, success=None,
             fd.write('\n')
 
         ## line flow constraints
-        if (ppopt['OPF_FLOW_LIM'] == 1) | isDC:  ## P limit
+        lim = flow_lim(ppopt)
+        if (lim in (FLOW_LIM_P, FLOW_LIM_P2)) | isDC:  ## P limit
             Ff = branch[:, PF]
             Ft = branch[:, PT]
             strg = '\n  #     Bus    Pf  mu     Pf      |Pmax|      Pt      Pt  mu   Bus'
-        elif ppopt['OPF_FLOW_LIM'] == 2:   ## |I| limit
+        elif lim == FLOW_LIM_I:   ## |I| limit
             Ff = abs( (branch[:, PF] + 1j * branch[:, QF]) / V[e2i[branch[:, F_BUS].astype(int)]] )
             Ft = abs( (branch[:, PT] + 1j * branch[:, QT]) / V[e2i[branch[:, T_BUS].astype(int)]] )
             strg = '\n  #     Bus   |If| mu    |If|     |Imax|     |It|    |It| mu   Bus'

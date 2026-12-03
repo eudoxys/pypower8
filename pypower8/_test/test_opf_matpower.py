@@ -5,9 +5,8 @@ The reference solutions `data/soln9_*.mat` and the case files
 passed to `assert_is` are those of the MATPOWER tests.
 
 Not ported: the current balance and cartesian voltage formulations of the
-AC OPF, the `P^2` flow limit (`opf.flow_lim = '2'`), user nonlinear
-constraints, and the PARDISO linear solver, which pypower8 does not
-provide.
+AC OPF, user nonlinear constraints, and the PARDISO linear solver, which
+pypower8 does not provide.
 """
 
 import os
@@ -92,9 +91,15 @@ def test_opf_single_block_pwl():
     ppc["gencost"][1, NCOST] = 2
     check(runopf(ppc, opts()), soln("soln9_opf"))
 
-def test_opf_p_line_limit():
-    """Real power flow limits (soln9_opf_Plim)"""
-    check(runopf(CASE, opts(OPF_FLOW_LIM=1)), soln("soln9_opf_Plim"))
+@pytest.mark.parametrize("lim", [1, "P"])
+def test_opf_p_line_limit(lim):
+    """Real power flow limits (soln9_opf_Plim, `opf.flow_lim = 'P'`)"""
+    check(runopf(CASE, opts(OPF_FLOW_LIM=lim)), soln("soln9_opf_Plim"))
+
+@pytest.mark.parametrize("lim", [3, "2"])
+def test_opf_p2_line_limit(lim):
+    """Squared real power flow limits (soln9_opf_Plim, `opf.flow_lim = '2'`)"""
+    check(runopf(CASE, opts(OPF_FLOW_LIM=lim)), soln("soln9_opf_Plim"))
 
 def test_opf_generalized_cost():
     """Quadratic costs given as the generalized N, fparm, H, Cw cost"""

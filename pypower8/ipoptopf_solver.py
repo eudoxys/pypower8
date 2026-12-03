@@ -22,6 +22,7 @@ from pypower8.opf_consfcn import opf_consfcn
 from pypower8.opf_hessfcn import opf_hessfcn
 from pypower8.util import sub2ind
 from pypower8.ipopt_options import ipopt_options
+from pypower8._common import flow_lim, FLOW_LIM_P
 
 
 def ipoptopf_solver(om, ppopt):
@@ -281,7 +282,10 @@ def ipoptopf_solver(om, ppopt):
     ## so we must fix multipliers
     muSf = zeros(nl)
     muSt = zeros(nl)
-    if len(il) > 0:
+    if len(il) > 0 and flow_lim(ppopt) == FLOW_LIM_P:   ## not squared
+        muSf[il] = info['lmbda'][2 * nb +       arange(nl2)]
+        muSt[il] = info['lmbda'][2 * nb + nl2 + arange(nl2)]
+    elif len(il) > 0:
         muSf[il] = 2 * info['lmbda'][2 * nb +       arange(nl2)] * branch[il, RATE_A] / baseMVA
         muSt[il] = 2 * info['lmbda'][2 * nb + nl2 + arange(nl2)] * branch[il, RATE_A] / baseMVA
 

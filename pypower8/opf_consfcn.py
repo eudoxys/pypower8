@@ -17,6 +17,7 @@ from pypower8.dSbus_dV import dSbus_dV
 from pypower8.dIbr_dV import dIbr_dV
 from pypower8.dSbr_dV import dSbr_dV
 from pypower8.dAbr_dV import dAbr_dV
+from pypower8._common import flow_lim, FLOW_LIM_P, FLOW_LIM_I, FLOW_LIM_P2
 
 
 def opf_consfcn(x, om, Ybus, Yf, Yt, ppopt, il=None, *args):
@@ -95,9 +96,12 @@ def opf_consfcn(x, om, Ybus, Yf, Yt, ppopt, il=None, *args):
 
     ## then, the inequality constraints (branch flow limits)
     if nl2 > 0:
-        flow_max = (branch[il, RATE_A] / baseMVA)**2
+        lim = flow_lim(ppopt)
+        flow_max = branch[il, RATE_A] / baseMVA
+        if lim != FLOW_LIM_P:                ## square of flow, except 'P'
+            flow_max = flow_max**2
         flow_max[flow_max == 0] = inf
-        if ppopt['OPF_FLOW_LIM'] == 2:       ## current magnitude limit, |I|
+        if lim == FLOW_LIM_I:                ## current magnitude limit, |I|
             If = Yf * V
             It = Yt * V
             h = r_[ If * conj(If) - flow_max,     ## branch I limits (from bus)
@@ -108,7 +112,10 @@ def opf_consfcn(x, om, Ybus, Yf, Yt, ppopt, il=None, *args):
             Sf = V[ branch[il, F_BUS].astype(int) ] * conj(Yf * V)
             ## complex power injected at "to" bus (p.u.)
             St = V[ branch[il, T_BUS].astype(int) ] * conj(Yt * V)
-            if ppopt['OPF_FLOW_LIM'] == 1:   ## active power limit, P (Pan Wei)
+            if lim == FLOW_LIM_P:            ## active power limit, P
+                h = r_[ Sf.real - flow_max,      ## branch P limits (from bus)
+                        St.real - flow_max ]     ## branch P limits (to bus)
+            elif lim == FLOW_LIM_P2:         ## active power limit, P squared (Pan Wei)
                 h = r_[ Sf.real**2 - flow_max,   ## branch P limits (from bus)
                         St.real**2 - flow_max ]  ## branch P limits (to bus)
             else:                ## apparent power limit, |S|
@@ -143,13 +150,14 @@ def opf_consfcn(x, om, Ybus, Yf, Yt, ppopt, il=None, *args):
 
     if nl2 > 0:
         ## compute partials of Flows w.r.t. V
-        if ppopt['OPF_FLOW_LIM'] == 2:     ## current
+        lim = flow_lim(ppopt)
+        if lim == FLOW_LIM_I:              ## current
             dFf_dVa, dFf_dVm, dFt_dVa, dFt_dVm, Ff, Ft = \
                     dIbr_dV(branch[il, :], Yf, Yt, V)
         else:                  ## power
             dFf_dVa, dFf_dVm, dFt_dVa, dFt_dVm, Ff, Ft = \
                     dSbr_dV(branch[il, :], Yf, Yt, V)
-        if ppopt['OPF_FLOW_LIM'] == 1:     ## real part of flow (active power)
+        if lim in (FLOW_LIM_P, FLOW_LIM_P2):  ## real part of flow (active power)
             dFf_dVa = dFf_dVa.real
             dFf_dVm = dFf_dVm.real
             dFt_dVa = dFt_dVa.real
@@ -157,9 +165,12 @@ def opf_consfcn(x, om, Ybus, Yf, Yt, ppopt, il=None, *args):
             Ff = Ff.real
             Ft = Ft.real
 
-        ## squared magnitude of flow (of complex power or current, or real power)
-        df_dVa, df_dVm, dt_dVa, dt_dVm = \
-                dAbr_dV(dFf_dVa, dFf_dVm, dFt_dVa, dFt_dVm, Ff, Ft)
+        if lim == FLOW_LIM_P:              ## active power
+            df_dVa, df_dVm, dt_dVa, dt_dVm = dFf_dVa, dFf_dVm, dFt_dVa, dFt_dVm
+        else:
+            ## squared magnitude of flow (of complex power or current, or real power)
+            df_dVa, df_dVm, dt_dVa, dt_dVm = \
+                    dAbr_dV(dFf_dVa, dFf_dVm, dFt_dVa, dFt_dVm, Ff, Ft)
 
         ## construct Jacobian of inequality constraints (branch limits)
         ## and transpose it.
