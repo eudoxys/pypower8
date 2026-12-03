@@ -103,6 +103,9 @@ Changes from PYPOWER 5.1.16 that can change results:
   - User cost parameters `fparm` (dead zones, quadratic terms) and sparse
     `A` and `N` matrices with reordered generators are applied; PYPOWER
     dropped them.
+  - `loadcase` applies the unit conversions that some MATPOWER 8.1 data
+    files make after their matrices (kW to MW and ohms to per unit in
+    `case33bw`, `case69`, `case85` and other distribution cases).
 
 What is not promised
 --------------------

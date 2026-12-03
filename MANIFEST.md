@@ -96,6 +96,7 @@ Update this file in the same PR that adds, moves, or deletes a file.
 | `pypower8/_test/test_pf_matpower.py` | MATPOWER `t_pf_ac`, `t_pf_dc` port | all 11 algorithms |
 | `pypower8/_test/test_opf_matpower.py` | MATPOWER `t_opf_mips`, `t_opf_dc_mips` port (subset) | |
 | `pypower8/_test/test_compat.py` | PYPOWER 5.1.16 API compatibility | |
+| `pypower8/_test/test_mcase.py` | `.m` reader post-matrix statements (unit conversions) | |
 | `pypower8/_test/data/README.md` | test data provenance | |
 | `pypower8/_test/data/*.m` | MATPOWER test cases | curated, from MATPOWER 8.1 `lib/t` |
 | `pypower8/_test/data/*.mat` | MATPOWER reference solutions | curated, from MATPOWER 8.1 `lib/t` |
