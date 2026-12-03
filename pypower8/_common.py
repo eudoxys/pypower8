@@ -46,6 +46,30 @@ def pf_alg(ppopt):
                          "see PF_ALG in ppoption()")
     return PF_ALG_NAMES[alg]
 
+FLOW_LIM_S, FLOW_LIM_P, FLOW_LIM_I, FLOW_LIM_P2 = 0, 1, 2, 3
+"""`OPF_FLOW_LIM` codes: apparent power, real power, current, real power squared"""
+
+_FLOW_LIM_NAMES = {"S": FLOW_LIM_S, "P": FLOW_LIM_P, "I": FLOW_LIM_I, "2": FLOW_LIM_P2}
+
+def flow_lim(ppopt):
+    """Return the branch flow limit code of `ppopt` (`FLOW_LIM_*`)
+
+    `OPF_FLOW_LIM` is 0 to 3 or MATPOWER 8.1's `opf.flow_lim` letter:
+    `'S'` (0, |S| <= RATE_A), `'P'` (1, P <= RATE_A at each end, signed and
+    not squared), `'I'` (2, |I| <= RATE_A at 1 p.u. voltage), or `'2'`
+    (3, P^2 <= RATE_A^2, PYPOWER's real power limit).
+    """
+    lim = ppopt["OPF_FLOW_LIM"]
+    if isinstance(lim, str):
+        key = lim.strip().upper()[:1]
+        if key not in _FLOW_LIM_NAMES:
+            raise ValueError(f"OPF_FLOW_LIM {lim!r} is not one of 'S', 'P', 'I', '2'")
+        return _FLOW_LIM_NAMES[key]
+    lim = int(lim)
+    if lim not in (0, 1, 2, 3):
+        raise ValueError(f"OPF_FLOW_LIM {lim} is not one of 0, 1, 2, 3")
+    return lim
+
 def as_index(x):
     """Return `x` as a 1-D integer index array"""
     return np.asarray(x, dtype=np.intp).ravel()

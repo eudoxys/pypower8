@@ -29,6 +29,7 @@ from pypower8.polycost import polycost
 from pypower8.totcost import totcost
 from pypower8.makeSdzip import makeSdzip
 from pypower8._jacobian import YbusPattern
+from pypower8._common import flow_lim, FLOW_LIM_P, FLOW_LIM_I, FLOW_LIM_P2
 
 
 class Template:
@@ -90,8 +91,7 @@ class ACOPF:
         self.iQg = np.arange(vv["i1"]["Qg"], vv["iN"]["Qg"])
         ny = om.getN('var', 'y')
         self.iy = np.arange(vv["i1"]["y"], vv["iN"]["y"]) if ny > 0 else np.zeros(0, int)
-        self.flow_lim = int(ppopt['OPF_FLOW_LIM']) if not isinstance(ppopt['OPF_FLOW_LIM'], str) \
-            else {'S': 0, 'P': 1, 'I': 2, '2': 2}[ppopt['OPF_FLOW_LIM'].upper()[0]]
+        self.flow_lim = flow_lim(ppopt)
 
         ## loads (ZIP model of MATPOWER 8.1, constant power by default)
         Sd = makeSdzip(baseMVA, bus, ppopt)
@@ -132,7 +132,9 @@ class ACOPF:
         f = branch[il, F_BUS].astype(np.intp)
         t = branch[il, T_BUS].astype(np.intp)
         self.f, self.t = f, t
-        flow_max = (branch[il, RATE_A] / baseMVA)**2
+        flow_max = branch[il, RATE_A] / baseMVA
+        if self.flow_lim != FLOW_LIM_P:
+            flow_max = flow_max**2  ## all but 'P' limit the square of the flow
         flow_max[flow_max == 0] = np.inf
         self.flow_max = flow_max
         Yf, Yt = csr_matrix(Yf), csr_matrix(Yt)
@@ -279,7 +281,7 @@ class ACOPF:
         (Va_f, Va_t, Vm_f, Vm_t) at the from and to ends"""
         Vf, Vt, If, It = self._flows(V)
         nf, nt = Vf / Vm[self.f], Vt / Vm[self.t]
-        if self.flow_lim == 2:          ## current
+        if self.flow_lim == FLOW_LIM_I: ## current
             Ff, Ft = If, It
             dFf = (1j * self.Yff * Vf, 1j * self.Yft * Vt, self.Yff * nf, self.Yft * nt)
             dFt = (1j * self.Ytf * Vf, 1j * self.Ytt * Vt, self.Ytf * nf, self.Ytt * nt)
@@ -290,7 +292,7 @@ class ACOPF:
             b = 1j * Vt * np.conj(self.Ytf * Vf)
             dFf = (a, -a, nf * np.conj(If) + Vf * np.conj(self.Yff * nf), Vf * np.conj(self.Yft * nt))
             dFt = (-b, b, Vt * np.conj(self.Ytf * nf), nt * np.conj(It) + Vt * np.conj(self.Ytt * nt))
-            if self.flow_lim == 1:      ## real power
+            if self.flow_lim in (FLOW_LIM_P, FLOW_LIM_P2):  ## real power
                 Ff, Ft = Ff.real, Ft.real
                 dFf = tuple(d.real for d in dFf)
                 dFt = tuple(d.real for d in dFt)
@@ -322,7 +324,10 @@ class ACOPF:
         ## branch flow limits
         if self.nl2:
             Ff, Ft, dFf, dFt = self._flow_derivs(V, Vm)
-            if self.flow_lim == 1:
+            if self.flow_lim == FLOW_LIM_P:     ## signed real power (MATPOWER 'P')
+                h = np.r_[Ff - self.flow_max, Ft - self.flow_max]
+                vals = np.concatenate(list(dFf) + list(dFt))
+            elif self.flow_lim == FLOW_LIM_P2:  ## real power squared (MATPOWER '2')
                 h = np.r_[Ff**2 - self.flow_max, Ft**2 - self.flow_max]
                 vals = np.concatenate([2 * Ff * d for d in dFf] + [2 * Ft * d for d in dFt])
             else:
@@ -368,8 +373,9 @@ class ACOPF:
         def acc(arr, idx, vals):
             arr += np.bincount(idx, weights=vals, minlength=nnz)
 
-        ## first-derivative products 2 Re(dF' diag(mu) conj(dF)), per branch
-        for mu, d in ((muF, dFf), (muT, dFt)):
+        ## first-derivative products 2 Re(dF' diag(mu) conj(dF)), per branch;
+        ## none for the linear 'P' limit
+        for mu, d in (() if self.flow_lim == FLOW_LIM_P else ((muF, dFf), (muT, dFt))):
             daf, dat, dvf, dvt = d
             da = (daf, dat)
             dv = (dvf, dvt)
@@ -379,7 +385,7 @@ class ACOPF:
                 acc(av, p, 2 * (mu * da[j] * np.conj(dv[k])).real)
                 acc(vv, p, 2 * (mu * dv[j] * np.conj(dv[k])).real)
 
-        if self.flow_lim == 2:
+        if self.flow_lim == FLOW_LIM_I:
             ## current: d2Ibr_dV2 is diagonal
             for mu, F, Yo, Yx in ((muF, Ff, self.Yff, self.Yft), (muT, Ft, self.Ytf, self.Ytt)):
                 lam = np.conj(F) * mu
@@ -396,10 +402,12 @@ class ACOPF:
                 av[diag] += 2 * Hva.real
             return
 
-        ## power: second derivative term 2 Re(d2Sbr_dV2(Cbr, Ybr, V, mu conj(Sbr)))
+        ## power: second derivative term 2 Re(d2Sbr_dV2(Cbr, Ybr, V, mu conj(Sbr))),
+        ## or Re(d2Sbr_dV2(Cbr, Ybr, V, mu)) for the linear 'P' limit (the
+        ## terms below carry the factor 2, so lam = mu / 2 there)
         nb = self.nb
         for mu, F, own, Yo, Yx in ((muF, Ff, f, self.Yff, self.Yft), (muT, Ft, t, self.Ytf, self.Ytt)):
-            lam = mu * np.conj(F)
+            lam = mu / 2 if self.flow_lim == FLOW_LIM_P else mu * np.conj(F)
             ## A = Ybr' diag(lam) Cbr: entries (f, own) and (t, own)
             j = np.r_[f, t]
             k = np.r_[own, own]

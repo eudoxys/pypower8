@@ -86,8 +86,9 @@ Algorithms (`PF_ALG`, as numbers or MATPOWER names):
 
 The AC OPF uses MIPS 1.5 (`pips`) with the MATPOWER 8.1 starting point,
 step control (`MIPS_STEP_CONTROL`), voltage setpoint options
-(`OPF_USE_VG`), branch limits on apparent power, real power, or current
-(`OPF_FLOW_LIM` 0, 1, 2), piecewise linear and polynomial costs, and
+(`OPF_USE_VG`), branch limits on apparent power, real power, current, or
+squared real power (`OPF_FLOW_LIM` 0 to 3, or MATPOWER's `'S'`, `'P'`,
+`'I'`, `'2'`), piecewise linear and polynomial costs, and
 user-defined linear constraints and costs (`A`, `l`, `u`, `N`, `fparm`,
 `H`, `Cw`). Constant impedance and current loads use the MATPOWER 8.1
 system-wide ZIP load options `EXP_SYS_WIDE_ZIP_LOADS_PW` and `_QW`.
@@ -106,6 +107,11 @@ Changes from PYPOWER 5.1.16 that can change results:
   - `loadcase` applies the unit conversions that some MATPOWER 8.1 data
     files make after their matrices (kW to MW and ohms to per unit in
     `case33bw`, `case69`, `case85` and other distribution cases).
+  - `OPF_FLOW_LIM` 1 (`'P'`) limits the signed real power at each end of a
+    branch, `Pf <= RATE_A` and `Pt <= RATE_A`, as MATPOWER 8.1 does, so only
+    the end where the flow leaves the branch toward its limit binds.
+    PYPOWER limited `Pf^2` and `Pt^2`, which binds both ends of a lossless
+    branch at once; that limit is now `OPF_FLOW_LIM` 3 (`'2'`).
 
 What is not promised
 --------------------

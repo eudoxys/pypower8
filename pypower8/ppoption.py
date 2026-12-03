@@ -116,9 +116,12 @@ step-controlled primal/dual interior point method'''),
     ('opf_violation', 5e-6, 'constraint violation tolerance'),
 
     ('opf_flow_lim', 0, '''qty to limit for branch flow constraints:
-0 - apparent power flow (limit in MVA),
-1 - active power flow (limit in MW),
-2 - current magnitude (limit in MVA at 1 p.u. voltage'''),
+0 or 'S' - apparent power flow (limit in MVA),
+1 or 'P' - active power flow, signed, at each end (limit in MW,
+    MATPOWER 8.1 'P', not squared),
+2 or 'I' - current magnitude (limit in MVA at 1 p.u. voltage),
+3 or '2' - active power flow squared, |P| at each end (limit in MW,
+    MATPOWER 8.1 '2', PYPOWER's option 1)'''),
 
     ('opf_ignore_ang_lim', False, 'ignore angle difference limits for '
      'branches even if specified'),

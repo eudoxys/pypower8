@@ -11,6 +11,7 @@ import numpy as np
 from pypower8.pips import pips
 from pypower8.makeYbus import makeYbus
 from pypower8._acopf import ACOPF
+from pypower8._common import flow_lim, FLOW_LIM_P
 
 from pypower8.idx_bus import BUS_TYPE, REF, VA, VM, VMAX, VMIN, MU_VMAX, MU_VMIN, LAM_P, LAM_Q
 from pypower8.idx_brch import F_BUS, T_BUS, RATE_A, PF, QF, PT, QT, MU_SF, MU_ST
@@ -60,9 +61,10 @@ def pipsopf_solver(om, ppopt, out_opt=None):
         their limits, clipped to [0.5, 1.5] p.u. (MATPOWER 8.1);
       - the constraints and Hessian are evaluated by C{pypower8._acopf}
         on fixed sparsity patterns (same values, much less overhead);
-      - with C{OPF_FLOW_LIM} 1 (real power) the branch flow multipliers
-        are the multipliers of the MW limits, as in MATPOWER 8.1 (PYPOWER
-        scales them as if they were MVA limits); with C{OPF_FLOW_LIM} 2
+      - C{OPF_FLOW_LIM} 1 (C{'P'}) limits the signed real power at each
+        end, C{Pf <= RATE_A} and C{Pt <= RATE_A}, not squared, and its
+        multipliers are those of these MW limits (MATPOWER 8.1); PYPOWER's
+        C{|P| <= RATE_A} (squared) is C{OPF_FLOW_LIM} 3 (C{'2'}); with C{OPF_FLOW_LIM} 2
         (current) the Hessian uses only the constrained branches (PYPOWER
         uses all branches and fails when some are unconstrained);
       - a case with no branch rating no longer raises C{ValueError};
@@ -180,14 +182,18 @@ def pipsopf_solver(om, ppopt, out_opt=None):
     branch[:, PT] = St.real * baseMVA
     branch[:, QT] = St.imag * baseMVA
 
-    ## line constraint is actually on square of limit
+    ## line constraint is on the square of the limit, except for 'P',
     ## so we must fix multipliers
     muSf = np.zeros(nl)
     muSt = np.zeros(nl)
     if nl2 > 0:
         ineq = lmbda["ineqnonlin"]
-        muSf[il] = 2 * ineq[:nl2] * branch[il, RATE_A] / baseMVA
-        muSt[il] = 2 * ineq[nl2:nl2 + nl2] * branch[il, RATE_A] / baseMVA
+        if flow_lim(ppopt) == FLOW_LIM_P:
+            muSf[il] = ineq[:nl2]
+            muSt[il] = ineq[nl2:nl2 + nl2]
+        else:
+            muSf[il] = 2 * ineq[:nl2] * branch[il, RATE_A] / baseMVA
+            muSt[il] = 2 * ineq[nl2:nl2 + nl2] * branch[il, RATE_A] / baseMVA
 
     ## update Lagrange multipliers
     bus[:, MU_VMAX]  = lmbda["upper"][vv["i1"]["Vm"]:vv["iN"]["Vm"]]
