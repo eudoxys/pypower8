@@ -1,6 +1,6 @@
-# eudoxys/pypower8 — package design (draft 1)
+# eudoxys/pypower8 — package design (draft 2)
 
-Status: draft, 2026-11-30 (first port: power flow and OPF core); speed changes of issue #7 revised 2026-12-04
+Status: draft, 2026-11-30 (first port: power flow and OPF core); speed changes of issue #7 revised 2026-12-04; DC line extension (issue #9) added 2026-12-04
 
 ## Purpose
 
@@ -12,7 +12,8 @@ not fail on cases PYPOWER fails on.
 
 In scope: AC power flow (Newton variants, fast-decoupled, Gauss-Seidel,
 implicit Z-bus Gauss), DC power flow, Q limit enforcement, ZIP loads, AC and
-DC OPF with MIPS, user costs and constraints, case I/O, printing.
+DC OPF with MIPS, user costs and constraints, userfcn callbacks and the DC
+line extension (`toggle_dcline`), case I/O, printing.
 
 Excluded for now: continuation power flow, `uopf`, the MP-Core framework
 (MATPOWER `run_pf`/`run_opf` and its classes), MOST, SDP_PF, and new
@@ -32,6 +33,7 @@ interfaces to external solvers.
 | 8 | Validation compares with MATPOWER 8.1 results computed by Octave (`_validate/make_reference.m`); the benchmark compares with PYPOWER 5.1 on identical case data. Both are run by hand, not in CI. |
 | 9 | Solver functions are not re-exported from `pypower8/__init__.py`; doing so would replace the module attribute and break `import pypower8.runpf as m`. |
 | 10 | The MATPOWER 8.1 tests (`t_pf_ac`, `t_pf_dc`, parts of `t_opf_mips`, `t_opf_dc_mips`) are ported with their reference `.mat` files and tolerances. |
+| 11 | DC lines use the MATPOWER 8.1 `toggle_dcline` extension (two linked dummy generators per in-service line, added by userfcn callbacks), with the PYPOWER 5.1.16 module names and callback signatures (no `mpopt` argument). `idx_dcline` provides the constants both as module attributes and as PYPOWER's dict `c`. `add_userfcn` raises on an unknown stage or a duplicate callback, as MATPOWER 8.1 does. Tested by a port of `t_dcline.m` (issue #9, 2026-12-04). |
 
 ## Conventions inherited
 
@@ -61,6 +63,9 @@ pypower8/
   pipsopf_solver.py        AC OPF with MIPS (uses _acopf.ACOPF)
   dcopf_solver.py qps_pips.py pips.py pipsver.py
   opf_costfcn.py opf_consfcn.py opf_hessfcn.py   PYPOWER API (not used by the solver)
+  # extensions
+  add_userfcn.py remove_userfcn.py run_userfcn.py   userfcn callbacks
+  toggle_dcline.py         DC lines: toggle_dcline(ppc, on_off)
   # data
   case*.py idx_*.py caseformat.py
   # private

@@ -8,6 +8,7 @@
 - [x] MATPOWER 8.1 test ports and PYPOWER API compatibility tests (`pypower8/_test`)
 - [x] Validation against MATPOWER 8.1 and benchmark against PYPOWER 5.1 (`pypower8/_validate`)
 - [x] Speed changes of issue #7: COO linear constraints in `opf_model`, MIPS KKT matrix on a fixed pattern, `copy_case` instead of `deepcopy` in `ext2int`/`int2ext`/`dcopf_solver`, direct `makeB` (`pypower8/_validate/README.md`, section "Speed changes of issue #7")
+- [x] DC line extension of MATPOWER 8.1: `add_userfcn`, `remove_userfcn`, `toggle_dcline`, `idx_dcline` (issue #9; `pypower8/_test/test_dcline.py`)
 - [ ] Rewrite the rest of `ext2int`, `int2ext`, `opf_setup`, and `dcopf_solver` (PYPOWER 5.1 code)
 - [ ] Reuse setup across repeated solves on one topology (issue #7, item 6; needs an API decision, decisions #1 and #9)
 - [ ] Optional compiled Gauss-Seidel sweep (issue #7, item 7; conflicts with decision #5)
