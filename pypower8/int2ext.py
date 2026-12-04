@@ -1,6 +1,7 @@
 # Copyright (c) 1996-2015 PSERC. All rights reserved.
 # Use of this source code is governed by a BSD-style
 # license that can be found in the LICENSE file.
+# pypower8 changes Copyright (c) 2026 Eudoxys Sciences LLC (see LICENSE).
 
 """Converts internal to external bus numbering.
 """
@@ -17,6 +18,7 @@ from pypower8.idx_brch import F_BUS, T_BUS
 from pypower8.idx_area import PRICE_REF_BUS
 
 from pypower8.run_userfcn import run_userfcn
+from pypower8.loadcase import copy_case
 
 from pypower8.i2e_field import i2e_field
 from pypower8.i2e_data import i2e_data
@@ -40,7 +42,8 @@ def int2ext(ppc, val_or_field=None, oldval=None, ordering=None, dim=0):
 
     @author: Ray Zimmerman (PSERC Cornell)
     """
-    ppc = deepcopy(ppc)
+    ## pypower8: copy_case is a faster deepcopy for case dicts
+    ppc = copy_case(ppc) if isinstance(ppc, dict) else deepcopy(ppc)
     if val_or_field is None: # nargin == 1
         if 'order' not in ppc:
             sys.stderr.write('int2ext: ppc does not have the "order" field '

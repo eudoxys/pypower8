@@ -7,7 +7,10 @@
 - [x] Read MATPOWER `.m` case files (`pypower8.loadcase`)
 - [x] MATPOWER 8.1 test ports and PYPOWER API compatibility tests (`pypower8/_test`)
 - [x] Validation against MATPOWER 8.1 and benchmark against PYPOWER 5.1 (`pypower8/_validate`)
-- [ ] Rewrite `ext2int`, `int2ext`, `opf_setup`, `opf_model`, and `dcopf_solver` without deep copies and dense intermediates (DC OPF is only about 1.2 times faster than PYPOWER)
+- [x] Speed changes of issue #7: COO linear constraints in `opf_model`, MIPS KKT matrix on a fixed pattern, `copy_case` instead of `deepcopy` in `ext2int`/`int2ext`/`dcopf_solver`, direct `makeB` (`pypower8/_validate/README.md`, section "Speed changes of issue #7")
+- [ ] Rewrite the rest of `ext2int`, `int2ext`, `opf_setup`, and `dcopf_solver` (PYPOWER 5.1 code)
+- [ ] Reuse setup across repeated solves on one topology (issue #7, item 6; needs an API decision, decisions #1 and #9)
+- [ ] Optional compiled Gauss-Seidel sweep (issue #7, item 7; conflicts with decision #5)
 - [ ] AC OPF current balance and cartesian voltage formulations (MATPOWER `opf.current_balance`, `opf.v_cartesian`)
 - [ ] Continuation power flow (`runcpf`)
 - [ ] Test or remove the IPOPT, CPLEX, MOSEK, and Gurobi interfaces

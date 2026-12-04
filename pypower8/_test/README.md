@@ -66,3 +66,15 @@ reference is `data/pypower516_api.json` and `data/pypower516_results.json`,
 so arras is not needed.
 
 	pytest pypower8/_test/test_compat.py
+
+test_speed_guards.py
+--------------------
+
+Checks on the speed changes of issue #7: the KKT matrix that `pips` fills
+on a fixed pattern equals the one assembled from sparse products (random
+matrices), a changed `Lxx` pattern is detected, the MIPS KKT solve uses
+`spsolve` by default, `opf_model.linear_constraints` places each block on
+its variables, and `makeB` gives the matrices of `makeYbus` on the modified
+cases PYPOWER 5.1 built (`case14`, `case30`, `case118`).
+
+	pytest pypower8/_test/test_speed_guards.py

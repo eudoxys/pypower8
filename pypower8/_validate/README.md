@@ -8,22 +8,29 @@ This folder answers two questions about pypower8:
    `arras` as `arras._pypower`) on the same cases, and does it solve the
    cases PYPOWER solves?
 
-Run date 2026-11-30, pypower8 at the first port (branch
+Validation run date 2026-12-04, after the speed changes of issue #7
+(branch `speedup-pf-opf`): Python 3.12.13, numpy 2.5.3, scipy 1.18.1.
+PYPOWER comparison run date 2026-11-30, pypower8 at the first port (branch
 `port-matpower-8.1`). Benchmark machine: Python 3.12.3, numpy 2.5.5, scipy 1.18.1, x86_64 Linux, 4 CPUs; pypower8 dev, reference `arras._pypower`.
+The speed changes of issue #7 are measured separately (see
+[Speed changes of issue #7](#speed-changes-of-issue-7)).
 
 ## Summary
 
 - **Validation.** 108 of 108 runs on 14 MATPOWER 8.1 cases (4 to 2383
   buses; Newton, fast-decoupled XB and BX, Gauss-Seidel, DC power flow,
-  Newton with Q limits, AC OPF, DC OPF) give the same success flag and the
-  same iteration count as MATPOWER 8.1. In the 101 runs that converge and
-  have a unique solution, the largest differences are 1.5e-9 p.u. in
-  voltage magnitude, 4.3e-7 degrees in angle, 1.2e-4 MW/MVAr in power, and
-  7.2e-8 $/MWh in price, and the OPF objectives agree to 6e-12 (relative).
-  5 runs fail in both MATPOWER and pypower8. In the other 2 runs (DC OPF
-  on `case89pegase` and `case1354pegase`) the objective and prices agree to 1e-14 and 5e-12, and
-  the dispatch differs by up to 0.8 MW: these DC OPF problems have more than
-  one optimal dispatch.
+  Newton with Q limits, AC OPF, DC OPF) give the same success flag as
+  MATPOWER 8.1, and all but one give the same iteration count. In the 101
+  runs that converge and have a unique solution, the largest differences
+  are 1.5e-9 p.u. in voltage magnitude, 5.4e-7 degrees in angle, 1.6e-4
+  MW/MVAr in power, and 5.3e-8 $/MWh in price, and the OPF objectives agree
+  to 1e-11 (relative). 5 runs fail in both MATPOWER and pypower8; one of
+  them, the DC OPF on `case2383wp`, stops at iteration 98 in pypower8 (step
+  size below `MIPS_ALPHA_MIN`) instead of at the 150-iteration limit (see
+  below). In the other 2 runs (DC OPF on `case89pegase` and
+  `case1354pegase`) the objective and prices agree to 1e-14 and 5e-12, and
+  the dispatch differs by up to 3.3 MW: these DC OPF problems have more
+  than one optimal dispatch.
 - **Speed.** On the same case data (both tables below), pypower8 is
   faster than PYPOWER 5.1 by a factor of 1.9 to 4.6 for Newton power flow,
   1.2 to 2.4 for fast-decoupled, 10 to 20 for Gauss-Seidel, 6.7 to 30 for
@@ -97,7 +104,7 @@ Run date 2026-11-30, pypower8 at the first port (branch
 | case9 | pf_gs | 1 / 1 | 210 / 210 | 5.0e-12 | 3.6e-12 | 2.0e-10 |  |  | pass |
 | case9 | pf_dc | 1 / 1 | 1 / 1 | 0.0e+00 | 4.2e-12 | 4.8e-11 |  |  | pass |
 | case9 | pf_nr_qlim | 1 / 1 | 4 / 4 | 4.0e-12 | 3.2e-12 | 5.0e-11 |  |  | pass |
-| case9 | opf_ac | 1 / 1 | 11 / 11 | 4.6e-12 | 2.8e-12 | 4.5e-10 | 4.2e-11 | 3.5e-14 | pass |
+| case9 | opf_ac | 1 / 1 | 11 / 11 | 4.6e-12 | 2.8e-12 | 4.5e-10 | 4.2e-11 | 3.6e-14 | pass |
 | case9 | opf_dc | 1 / 1 | 8 / 8 | 0.0e+00 | 4.0e-12 | 9.4e-11 | 4.6e-11 | 5.2e-13 | pass |
 | case14 | pf_nr | 1 / 1 | 2 / 2 | 4.3e-12 | 4.9e-11 | 2.6e-10 |  |  | pass |
 | case14 | pf_fdxb | 1 / 1 | 6 / 6 | 5.1e-10 | 2.4e-09 | 2.3e-07 |  |  | pass |
@@ -113,7 +120,7 @@ Run date 2026-11-30, pypower8 at the first port (branch
 | case24_ieee_rts | pf_gs | 1 / 1 | 535 / 535 | 5.0e-12 | 4.7e-11 | 4.9e-10 |  |  | pass |
 | case24_ieee_rts | pf_dc | 1 / 1 | 1 / 1 | 0.0e+00 | 4.5e-11 | 4.8e-10 |  |  | pass |
 | case24_ieee_rts | pf_nr_qlim | 1 / 1 | 4 / 4 | 2.4e-12 | 5.0e-11 | 4.6e-10 |  |  | pass |
-| case24_ieee_rts | opf_ac | 1 / 1 | 13 / 13 | 4.8e-12 | 4.4e-11 | 2.5e-09 | 4.9e-11 | 5.9e-15 | pass |
+| case24_ieee_rts | opf_ac | 1 / 1 | 13 / 13 | 4.8e-12 | 4.4e-11 | 5.0e-10 | 4.9e-11 | 6.2e-15 | pass |
 | case24_ieee_rts | opf_dc | 1 / 1 | 25 / 25 | 0.0e+00 | 4.3e-11 | 4.9e-10 | 4.8e-11 | 9.7e-14 | pass |
 | case30 | pf_nr | 1 / 1 | 3 / 3 | 5.0e-13 | 4.8e-12 | 4.9e-11 |  |  | pass |
 | case30 | pf_fdxb | 1 / 1 | 11 / 11 | 4.7e-13 | 5.8e-12 | 5.2e-11 |  |  | pass |
@@ -121,7 +128,7 @@ Run date 2026-11-30, pypower8 at the first port (branch
 | case30 | pf_gs | 1 / 1 | 670 / 670 | 4.9e-13 | 5.0e-12 | 4.9e-11 |  |  | pass |
 | case30 | pf_dc | 1 / 1 | 1 / 1 | 0.0e+00 | 4.9e-12 | 4.3e-11 |  |  | pass |
 | case30 | pf_nr_qlim | 1 / 1 | 3 / 3 | 5.0e-13 | 4.8e-12 | 4.9e-11 |  |  | pass |
-| case30 | opf_ac | 1 / 1 | 15 / 15 | 1.1e-11 | 4.8e-10 | 3.0e-09 | 3.3e-10 | 5.2e-14 | pass |
+| case30 | opf_ac | 1 / 1 | 15 / 15 | 1.1e-11 | 4.5e-10 | 2.9e-09 | 3.2e-10 | 4.7e-14 | pass |
 | case30 | opf_dc | 1 / 1 | 9 / 9 | 0.0e+00 | 4.5e-12 | 4.8e-11 | 4.0e-12 | 1.4e-13 | pass |
 | case_ieee30 | pf_nr | 1 / 1 | 2 / 2 | 4.8e-12 | 4.7e-11 | 3.3e-10 |  |  | pass |
 | case_ieee30 | pf_fdxb | 1 / 1 | 7 / 7 | 4.4e-11 | 2.7e-10 | 1.1e-08 |  |  | pass |
@@ -129,7 +136,7 @@ Run date 2026-11-30, pypower8 at the first port (branch
 | case_ieee30 | pf_gs | 1 / 1 | 492 / 492 | 4.8e-12 | 4.9e-11 | 4.8e-10 |  |  | pass |
 | case_ieee30 | pf_dc | 1 / 1 | 1 / 1 | 0.0e+00 | 4.8e-11 | 2.7e-10 |  |  | pass |
 | case_ieee30 | pf_nr_qlim | 1 / 1 | 5 / 5 | 4.8e-12 | 4.6e-11 | 3.8e-10 |  |  | pass |
-| case_ieee30 | opf_ac | 1 / 1 | 11 / 11 | 4.6e-12 | 4.9e-11 | 4.5e-10 | 5.0e-11 | 2.8e-14 | pass |
+| case_ieee30 | opf_ac | 1 / 1 | 11 / 11 | 4.6e-12 | 4.9e-11 | 4.6e-10 | 5.0e-11 | 2.7e-14 | pass |
 | case_ieee30 | opf_dc | 1 / 1 | 10 / 10 | 0.0e+00 | 5.0e-11 | 1.3e-10 | 1.1e-11 | 3.1e-13 | pass |
 | case39 | pf_nr | 1 / 1 | 1 / 1 | 4.9e-12 | 5.0e-11 | 4.9e-10 |  |  | pass |
 | case39 | pf_fdxb | 1 / 1 | 4 / 4 | 4.6e-12 | 4.7e-11 | 4.9e-10 |  |  | pass |
@@ -145,7 +152,7 @@ Run date 2026-11-30, pypower8 at the first port (branch
 | case57 | pf_gs | 1 / 1 | 518 / 518 | 4.7e-12 | 4.9e-11 | 4.7e-10 |  |  | pass |
 | case57 | pf_dc | 1 / 1 | 1 / 1 | 0.0e+00 | 5.0e-11 | 4.4e-10 |  |  | pass |
 | case57 | pf_nr_qlim | 1 / 1 | 3 / 3 | 4.5e-12 | 4.9e-11 | 5.0e-10 |  |  | pass |
-| case57 | opf_ac | 1 / 1 | 10 / 10 | 5.0e-12 | 5.0e-11 | 3.9e-10 | 5.0e-11 | 2.6e-13 | pass |
+| case57 | opf_ac | 1 / 1 | 10 / 10 | 5.0e-12 | 5.0e-11 | 3.9e-10 | 4.9e-11 | 2.6e-13 | pass |
 | case57 | opf_dc | 1 / 1 | 8 / 8 | 0.0e+00 | 3.8e-11 | 4.6e-10 | 4.8e-11 | 1.1e-12 | pass |
 | case89pegase | pf_nr | 1 / 1 | 5 / 5 | 5.0e-12 | 4.6e-11 | 3.2e-09 |  |  | pass |
 | case89pegase | pf_fdxb | 1 / 1 | 8 / 8 | 1.3e-11 | 8.3e-11 | 6.5e-08 |  |  | pass |
@@ -153,15 +160,15 @@ Run date 2026-11-30, pypower8 at the first port (branch
 | case89pegase | pf_gs | 0 / 0 | 1000 / 1000 | 5.0e-12 | 4.8e-11 | 3.7e-09 |  |  | pass |
 | case89pegase | pf_dc | 1 / 1 | 1 / 1 | 0.0e+00 | 4.4e-11 | 2.9e-09 |  |  | pass |
 | case89pegase | pf_nr_qlim | 1 / 1 | 5 / 5 | 5.0e-12 | 4.6e-11 | 3.2e-09 |  |  | pass |
-| case89pegase | opf_ac | 1 / 1 | 25 / 25 | 5.1e-10 | 4.3e-07 | 1.2e-04 | 1.7e-08 | 6.0e-12 | pass |
-| case89pegase | opf_dc | 1 / 1 | 10 / 10 | 0.0e+00 | 1.0e-04 | 1.5e-02 | 5.0e-12 | 7.6e-15 | same f, other optimum |
+| case89pegase | opf_ac | 1 / 1 | 25 / 25 | 8.4e-10 | 5.4e-07 | 1.6e-04 | 2.7e-08 | 9.7e-12 | pass |
+| case89pegase | opf_dc | 1 / 1 | 10 / 10 | 0.0e+00 | 7.2e-05 | 1.3e-02 | 5.0e-12 | 7.0e-15 | same f, other optimum |
 | case118 | pf_nr | 1 / 1 | 3 / 3 | 3.5e-12 | 5.0e-11 | 4.7e-10 |  |  | pass |
 | case118 | pf_fdxb | 1 / 1 | 8 / 8 | 4.5e-12 | 7.7e-11 | 1.4e-09 |  |  | pass |
 | case118 | pf_fdbx | 1 / 1 | 7 / 7 | 1.7e-11 | 2.7e-10 | 9.6e-09 |  |  | pass |
 | case118 | pf_gs | 0 / 0 | 1000 / 1000 | 4.7e-12 | 5.0e-11 | 4.8e-10 |  |  | pass |
 | case118 | pf_dc | 1 / 1 | 1 / 1 | 0.0e+00 | 5.0e-11 | 4.5e-10 |  |  | pass |
 | case118 | pf_nr_qlim | 1 / 1 | 6 / 6 | 4.6e-12 | 5.0e-11 | 4.9e-10 |  |  | pass |
-| case118 | opf_ac | 1 / 1 | 14 / 14 | 5.0e-12 | 5.0e-11 | 4.9e-10 | 4.9e-11 | 3.3e-12 | pass |
+| case118 | opf_ac | 1 / 1 | 14 / 14 | 5.0e-12 | 5.0e-11 | 5.0e-10 | 4.9e-11 | 3.2e-12 | pass |
 | case118 | opf_dc | 1 / 1 | 11 / 11 | 0.0e+00 | 4.9e-11 | 4.8e-10 | 5.0e-13 | 1.2e-12 | pass |
 | case300 | pf_nr | 1 / 1 | 5 / 5 | 5.0e-12 | 5.2e-11 | 5.1e-10 |  |  | pass |
 | case300 | pf_fdxb | 1 / 1 | 9 / 9 | 2.2e-10 | 1.3e-08 | 3.8e-07 |  |  | pass |
@@ -169,27 +176,33 @@ Run date 2026-11-30, pypower8 at the first port (branch
 | case300 | pf_gs | 0 / 0 | 1000 / 1000 | 5.0e-12 | 5.0e-11 | 5.7e-10 |  |  | pass |
 | case300 | pf_dc | 1 / 1 | 1 / 1 | 0.0e+00 | 5.0e-11 | 5.0e-10 |  |  | pass |
 | case300 | pf_nr_qlim | 1 / 1 | 11 / 11 | 4.9e-12 | 5.1e-11 | 3.4e-09 |  |  | pass |
-| case300 | opf_ac | 1 / 1 | 19 / 19 | 5.0e-12 | 5.0e-11 | 4.4e-09 | 5.0e-11 | 1.6e-13 | pass |
+| case300 | opf_ac | 1 / 1 | 19 / 19 | 5.0e-12 | 5.6e-11 | 4.4e-09 | 5.0e-11 | 1.6e-13 | pass |
 | case300 | opf_dc | 1 / 1 | 9 / 9 | 0.0e+00 | 5.4e-11 | 4.2e-09 | 4.4e-11 | 5.5e-13 | pass |
 | case1354pegase | pf_nr | 1 / 1 | 4 / 4 | 5.0e-12 | 5.3e-11 | 5.0e-09 |  |  | pass |
 | case1354pegase | pf_fdxb | 1 / 1 | 8 / 8 | 1.9e-10 | 4.3e-09 | 5.7e-07 |  |  | pass |
 | case1354pegase | pf_fdbx | 1 / 1 | 9 / 9 | 4.1e-11 | 8.2e-10 | 1.2e-07 |  |  | pass |
 | case1354pegase | pf_dc | 1 / 1 | 1 / 1 | 0.0e+00 | 5.1e-11 | 4.7e-09 |  |  | pass |
 | case1354pegase | pf_nr_qlim | 1 / 1 | 9 / 9 | 5.0e-12 | 5.2e-11 | 4.8e-09 |  |  | pass |
-| case1354pegase | opf_ac | 1 / 1 | 34 / 34 | 5.0e-12 | 1.4e-10 | 7.6e-09 | 5.0e-12 | 4.3e-13 | pass |
-| case1354pegase | opf_dc | 1 / 1 | 11 / 11 | 0.0e+00 | 7.0e-03 | 7.8e-01 | 5.0e-12 | 2.0e-16 | same f, other optimum |
+| case1354pegase | opf_ac | 1 / 1 | 34 / 34 | 5.0e-12 | 9.0e-11 | 5.1e-09 | 5.0e-12 | 4.4e-13 | pass |
+| case1354pegase | opf_dc | 1 / 1 | 11 / 11 | 0.0e+00 | 3.9e-02 | 3.3e+00 | 5.0e-12 | 1.0e-15 | same f, other optimum |
 | case2383wp | pf_nr | 1 / 1 | 6 / 6 | 5.0e-12 | 6.5e-11 | 1.2e-09 |  |  | pass |
 | case2383wp | pf_fdxb | 1 / 1 | 18 / 18 | 5.0e-12 | 6.1e-11 | 3.6e-09 |  |  | pass |
 | case2383wp | pf_fdbx | 1 / 1 | 14 / 14 | 5.0e-12 | 9.2e-11 | 4.9e-09 |  |  | pass |
 | case2383wp | pf_dc | 1 / 1 | 1 / 1 | 0.0e+00 | 7.7e-11 | 6.7e-10 |  |  | pass |
 | case2383wp | pf_nr_qlim | 1 / 1 | 16 / 16 | 5.1e-12 | 9.5e-11 | 1.8e-09 |  |  | pass |
-| case2383wp | opf_ac | 1 / 1 | 35 / 35 | 1.7e-10 | 3.5e-09 | 1.2e-06 | 7.2e-08 | 5.4e-12 | pass |
-| case2383wp | opf_dc | 0 / 0 | 150 / 150 | 0.0e+00 | 4.9e-01 | 1.7e+01 | 9.7e+01 | 1.5e-03 | pass |
+| case2383wp | opf_ac | 1 / 1 | 35 / 35 | 1.7e-10 | 2.4e-09 | 2.4e-07 | 5.3e-08 | 7.5e-13 | pass |
+| case2383wp | opf_dc | 0 / 0 | 150 / 98 | 0.0e+00 | 2.6e+01 | 1.7e+03 | 1.9e+02 | 2.9e-01 | pass |
 
 Runs with success 0 in both (`case4gs` with Q limits, Gauss-Seidel on
 `case89pegase`, `case118`, `case300` within 1000 iterations, DC OPF on
 `case2383wp` within 150 MIPS iterations) fail in MATPOWER 8.1 too; their
-values are listed but not judged.
+values are listed but not judged. The `case2383wp` DC OPF does not
+converge: its convergence measures stall from about iteration 15. Before
+issue #7, pypower8 reached the 150-iteration limit as MATPOWER does; with
+the KKT matrix assembled on a fixed pattern (issue #7) rounding differs in
+the last digits, the iterates drift apart from about iteration 15, and
+MIPS stops at iteration 98 because the dual step size falls below
+`MIPS_ALPHA_MIN`. Both outcomes are failures of the same stalled problem.
 
 ### Known gaps
 
@@ -353,7 +366,8 @@ IEEE case.
   largest cases.
 - DC power flow and DC OPF: the time is mostly case conversion (`ext2int`,
   `int2ext`) and OPF model setup, which are still PYPOWER code. These are
-  the next candidates for speed work (see `../../TODO.md`).
+  the next candidates for speed work (see `../../TODO.md`). Issue #7 removed
+  the largest part of the DC OPF setup time (see below).
 
 ### Robustness
 
@@ -373,6 +387,75 @@ and covered by `../_test`:
   of the cost set name and dropped, so dead zones and shifts are ignored.
 - Sparse user constraint (`A`) and cost (`N`) matrices are not reordered
   when generators are reordered, so costs apply to the wrong generators.
+
+## Speed changes of issue #7
+
+Issue #7 changed five things, without changing any result beyond rounding:
+
+1. `opf_model.linear_constraints` assembles the linear constraint matrix in
+   COO form instead of dense blocks assigned into a `lil_matrix`.
+2. `pips` assembles the KKT matrix on a sparsity pattern computed at the
+   first iteration and fills it with `bincount` (`pips._KKTPattern`), instead
+   of forming `Lxx + dh diag(w) dh'` with sparse products and converting a
+   COO matrix every iteration. The pattern is rebuilt if the patterns of
+   `Lxx` or the constraint Jacobians change.
+3. `_acopf` returns the constraint Jacobians in the CSC form `pips` uses,
+   `pips` keeps the transposed linear constraint matrices, and `np.r_` is
+   replaced by `np.concatenate` in the iteration loop.
+4. `ext2int`, `int2ext`, and `dcopf_solver` copy the case with `copy_case`
+   instead of `deepcopy`.
+5. `makeB` builds B' and B'' from the branch admittances directly instead
+   of calling `makeYbus` on two modified copies of the case (the matrices
+   are bit-identical).
+
+Procedure: the commit before the change (`bd56157`) and the change were
+installed in two virtual environments on the same machine (Python 3.12.13,
+numpy 2.5.3, scipy 1.18.1, x86_64 Linux, 4 CPUs) and timed alternately, two
+rounds each, with the procedure of `benchmark.py` (warm runs, printing off,
+median of at least 3 runs and about 0.7 s); the table gives the smaller of
+the two medians. Differences under about 10% are within the timing noise of
+this machine.
+
+| case | run | before (ms) | after (ms) | speedup | iterations before / after |
+|---|---|---:|---:|---:|---|
+| case9 | pf_nr | 1.32 | 1.32 | 1.00x | 4 / 4 |
+| case9 | pf_fdxb | 1.70 | 1.51 | 1.12x | 6 / 6 |
+| case9 | pf_dc | 0.83 | 0.81 | 1.02x | 1 / 1 |
+| case9 | opf_ac | 17.74 | 10.38 | 1.71x | 11 / 11 |
+| case9 | opf_dc | 7.55 | 5.12 | 1.48x | 8 / 8 |
+| case30 | pf_nr | 1.50 | 1.44 | 1.04x | 3 / 3 |
+| case30 | pf_fdxb | 2.07 | 1.79 | 1.15x | 11 / 11 |
+| case30 | pf_dc | 0.92 | 0.88 | 1.05x | 1 / 1 |
+| case30 | opf_ac | 29.19 | 18.31 | 1.59x | 15 / 15 |
+| case30 | opf_dc | 9.61 | 6.43 | 1.49x | 9 / 9 |
+| case118 | pf_nr | 2.39 | 2.35 | 1.02x | 3 / 3 |
+| case118 | pf_fdxb | 2.58 | 2.19 | 1.18x | 8 / 8 |
+| case118 | pf_dc | 1.34 | 1.18 | 1.13x | 1 / 1 |
+| case118 | opf_ac | 37.42 | 28.81 | 1.30x | 14 / 14 |
+| case118 | opf_dc | 15.23 | 10.84 | 1.40x | 11 / 11 |
+| case300 | pf_nr | 5.66 | 4.91 | 1.15x | 5 / 5 |
+| case300 | pf_fdxb | 3.58 | 3.13 | 1.14x | 9 / 9 |
+| case300 | pf_dc | 1.74 | 1.62 | 1.07x | 1 / 1 |
+| case300 | opf_ac | 81.09 | 66.33 | 1.22x | 19 / 19 |
+| case300 | opf_dc | 19.64 | 13.92 | 1.41x | 9 / 9 |
+| case1354pegase | pf_nr | 14.24 | 13.37 | 1.07x | 4 / 4 |
+| case1354pegase | pf_fdxb | 7.66 | 7.45 | 1.03x | 8 / 8 |
+| case1354pegase | pf_dc | 3.78 | 3.86 | 0.98x | 1 / 1 |
+| case1354pegase | opf_ac | 553.73 | 509.48 | 1.09x | 34 / 34 |
+| case1354pegase | opf_dc | 152.41 | 58.06 | 2.63x | 11 / 11 |
+| case2383wp | pf_nr | 28.53 | 30.72 | 0.93x | 6 / 6 |
+| case2383wp | pf_fdxb | 16.57 | 16.23 | 1.02x | 18 / 18 |
+| case2383wp | pf_dc | 5.47 | 5.94 | 0.92x | 1 / 1 |
+| case2383wp | opf_ac | 1178.14 | 1049.99 | 1.12x | 35 / 35 |
+
+The AC OPF is 1.1 to 1.7 times faster (more on small cases, where the
+per-iteration overhead dominates; on the largest cases the KKT
+factorization takes most of the time and is unchanged), the DC OPF 1.4 to
+2.6 times, and the fast-decoupled power flow 1.0 to 1.2 times. The Newton
+and DC power flow times do not change beyond the noise: the deep-copy
+change (4) saves about 0.03 ms on `case118`. The `case2383wp` DC OPF, which
+fails in MATPOWER 8.1 and pypower8, is left out of the table (see
+[Results](#results)).
 
 ## References
 

@@ -74,16 +74,20 @@ Octave and `_validate/make_reference.m`.
 ## Known rough edges (don't "fix" silently; mention or ask)
 
 - `ext2int`, `int2ext`, `opf_model`, `opf_setup`, and `dcopf_solver` are
-  still PYPOWER 5.1 code (deep copies, dense intermediate matrices). They
-  dominate the DC OPF time, which is only about 1.2 times faster than
-  PYPOWER.
+  still mostly PYPOWER 5.1 code. Issue #7 removed their dense intermediate
+  linear constraint matrix and the deep copies; the rest is unchanged.
+- `pips` assembles the KKT matrix on a pattern computed at the first
+  iteration (`_KKTPattern`). Keep `"SPSOLVE"` as the MIPS default linear
+  solver: the power flow's SuperLU setting is 16 times slower on the
+  `case2383wp` KKT matrices (`_test/test_speed_guards.py` checks this).
 - The AC OPF supports only polar voltages with power balance; MATPOWER's
   `opf.current_balance` and `opf.v_cartesian` are not ported.
 - The IPOPT, CPLEX, MOSEK, and Gurobi interfaces are PYPOWER 5.1 code and
   are untested.
 - `case4gs` with Q limits fails in both MATPOWER 8.1 and pypower8 (the case
   has no feasible Q limit solution); `case2383wp` DC OPF does not converge
-  with MIPS in either.
+  with MIPS in either. Since issue #7 it stops at iteration 98 (dual step
+  below `MIPS_ALPHA_MIN`) instead of at MATPOWER's 150-iteration limit.
 
 ## Working rules
 

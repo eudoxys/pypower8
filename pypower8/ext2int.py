@@ -1,6 +1,7 @@
 # Copyright (c) 1996-2015 PSERC. All rights reserved.
 # Use of this source code is governed by a BSD-style
 # license that can be found in the LICENSE file.
+# pypower8 changes Copyright (c) 2026 Eudoxys Sciences LLC (see LICENSE).
 
 """Converts external to internal indexing.
 """
@@ -25,6 +26,7 @@ from pypower8.e2i_field import e2i_field
 from pypower8.e2i_data import e2i_data
 
 from pypower8.run_userfcn import run_userfcn
+from pypower8.loadcase import copy_case
 
 
 def ext2int(ppc, val_or_field=None, ordering=None, dim=0):
@@ -55,7 +57,8 @@ def ext2int(ppc, val_or_field=None, ordering=None, dim=0):
 
     @author: Ray Zimmerman (PSERC Cornell)
     """
-    ppc = deepcopy(ppc)
+    ## pypower8: copy_case is a faster deepcopy for case dicts
+    ppc = copy_case(ppc) if isinstance(ppc, dict) else deepcopy(ppc)
     if val_or_field is None:  # nargin == 1
         first = 'order' not in ppc
         if first or ppc["order"]["state"] == 'e':
