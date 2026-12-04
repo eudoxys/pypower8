@@ -40,37 +40,55 @@ def makeYbus(baseMVA, bus, branch):
         raise ValueError('makeYbus: buses must be numbered consecutively in '
                          'bus matrix; use ext2int() to convert to internal ordering')
 
-    stat = branch[:, BR_STATUS]              ## ones at in-service branches
-    Ys = stat / (branch[:, BR_R] + 1j * branch[:, BR_X])  ## series admittance
-    Bc = stat * branch[:, BR_B]              ## line charging susceptance
-    tap = np.ones(nl)                        ## default tap ratio = 1
-    i = np.flatnonzero(branch[:, TAP])       ## indices of non-zero tap ratios
-    tap[i] = branch[i, TAP]                  ## assign non-zero tap ratios
-    tap = tap * np.exp(1j * np.pi / 180 * branch[:, SHIFT]) ## add phase shifters
-
-    Ytt = Ys + 1j * Bc / 2
-    Yff = Ytt / (tap * np.conj(tap))
-    Yft = - Ys / np.conj(tap)
-    Ytf = - Ys / tap
-
+    Yff, Yft, Ytf, Ytt = _branch_admittances(branch)
     Ysh = (bus[:, GS] + 1j * bus[:, BS]) / baseMVA
 
     f = branch[:, F_BUS].astype(np.intp)     ## list of "from" buses
     t = branch[:, T_BUS].astype(np.intp)     ## list of "to" buses
     il = np.arange(nl)
-    ib = np.arange(nb)
 
     i = np.r_[il, il]                        ## double set of row indices
     Yf = csr_matrix((np.r_[Yff, Yft], (i, np.r_[f, t])), (nl, nb))
     Yt = csr_matrix((np.r_[Ytf, Ytt], (i, np.r_[f, t])), (nl, nb))
+    Yf.sum_duplicates()
+    Yt.sum_duplicates()
 
-    ## branch admittances plus shunts; the shunt entries put every diagonal
-    ## element in the sparsity pattern
+    return _bus_matrix(f, t, Yff, Yft, Ytf, Ytt, Ysh), Yf, Yt
+
+
+def _branch_admittances(branch, r=None, b=None, tap=None, shift=None):
+    """@private Two-port admittances Yff, Yft, Ytf, Ytt of each branch
+
+    `r`, `b`, `tap` (magnitude, 0 meaning 1) and `shift` (degrees) replace
+    the branch columns when given (`makeB` zeroes some of them).
+    """
+    nl = branch.shape[0]
+    r = branch[:, BR_R] if r is None else r
+    b = branch[:, BR_B] if b is None else b
+    tap = branch[:, TAP] if tap is None else tap
+    shift = branch[:, SHIFT] if shift is None else shift
+
+    stat = branch[:, BR_STATUS]              ## ones at in-service branches
+    Ys = stat / (r + 1j * branch[:, BR_X])   ## series admittance
+    Bc = stat * b                            ## line charging susceptance
+    tap = np.where(tap != 0, tap, 1.0) * np.ones(nl)  ## default tap ratio = 1
+    tap = tap * np.exp(1j * np.pi / 180 * shift) ## add phase shifters
+
+    Ytt = Ys + 1j * Bc / 2
+    Yff = Ytt / (tap * np.conj(tap))
+    Yft = - Ys / np.conj(tap)
+    Ytf = - Ys / tap
+    return Yff, Yft, Ytf, Ytt
+
+
+def _bus_matrix(f, t, Yff, Yft, Ytf, Ytt, Ysh):
+    """@private Bus admittance matrix (CSR, canonical) from branch
+    admittances and bus shunts; the shunt entries put every diagonal element
+    in the sparsity pattern"""
+    nb = len(Ysh)
+    ib = np.arange(nb)
     Ybus = coo_matrix((np.r_[Yff, Yft, Ytf, Ytt, Ysh],
                        (np.r_[f, f, t, t, ib], np.r_[f, t, f, t, ib])),
                       (nb, nb)).tocsr()
     Ybus.sum_duplicates()
-    Yf.sum_duplicates()
-    Yt.sum_duplicates()
-
-    return Ybus, Yf, Yt
+    return Ybus

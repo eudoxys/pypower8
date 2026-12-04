@@ -26,6 +26,18 @@ def _sparse(A, shape):
     return A.tocsr()
 
 
+def _compressed(A, shape, fmt="csr"):
+    """Return A as a CSR or CSC matrix without converting one that already
+    is (an empty matrix of format `fmt` if A is None)"""
+    if A is None:
+        return csc_matrix(shape) if fmt == "csc" else csr_matrix(shape)
+    if not issparse(A):
+        A = csr_matrix(np.atleast_2d(A))
+    if A.format in ("csr", "csc"):
+        return A
+    return A.asformat(fmt)
+
+
 class _Columns:
     """Two sparse matrices side by side, [A B], without stacking them
 
@@ -34,10 +46,11 @@ class _Columns:
     the parts.
     """
 
-    __slots__ = ("A", "B", "na", "shape")
+    __slots__ = ("A", "B", "BT", "na", "shape")
 
-    def __init__(self, A, B):
+    def __init__(self, A, B, BT=None):
         self.A, self.B = A, B
+        self.BT = B.T if BT is None else BT  ## B.T, kept for rmatvec
         self.na = A.shape[1]
         self.shape = (A.shape[0], A.shape[1] + B.shape[1])
 
@@ -51,7 +64,7 @@ class _Columns:
     def rmatvec(self, v):
         """[A B].T v"""
         if self.B.shape[1]:
-            return np.r_[self.A.T @ v, self.B.T @ v]
+            return np.concatenate([self.A.T @ v, self.BT @ v])
         return self.A.T @ v
 
     def gram(self, w):
@@ -83,6 +96,90 @@ def _kkt(M, dg):
     data = np.concatenate([M.data, D.data, D.data])
     from scipy.sparse import coo_matrix # pylint: disable=import-outside-toplevel
     return coo_matrix((data, (rows, cols)), (nx + neq, nx + neq)).tocsc()
+
+
+def _major_pairs(D):
+    """All ordered pairs of stored entries that share a major index (a
+    constraint) in the compressed matrix `D` (CSC with one column per
+    constraint, or CSR with one row per constraint).
+
+    Returns `(major, ia, ib)`: the constraint of each pair and the positions
+    of its two entries in `D.data`.
+    """
+    cnt = np.diff(D.indptr)
+    major = np.repeat(np.arange(len(cnt)), cnt)        ## constraint of each entry
+    reps = cnt[major]                                   ## pairs that start at each entry
+    ia = np.repeat(np.arange(len(major)), reps)
+    first = np.cumsum(reps) - reps
+    ib = np.repeat(D.indptr[major], reps) + np.arange(len(ia)) - np.repeat(first, reps)
+    return major[ia], ia, ib
+
+
+def _same_pattern(A, B):
+    return A.shape == B.shape and A.format == B.format and \
+        np.array_equal(A.indptr, B.indptr) and np.array_equal(A.indices, B.indices)
+
+
+class _KKTPattern:
+    """KKT matrix [[M, dg], [dg.T, 0]] with M = Lxx + dhn diag(wn) dhn.T +
+    Ai.T diag(wl) Ai, on a sparsity pattern computed once
+
+    `Lxx` is CSR or CSC, `dhn` and `dgn` are CSC with one column per
+    nonlinear constraint, and `Ai` and `Ae` are the CSR linear constraint
+    matrices (one row per constraint). The pattern is the union of the
+    patterns of all terms, with explicit zeros kept, so it does not change
+    between iterations; `fill()` computes the values with one `bincount`.
+    `matches()` tells whether new `Lxx`, `dhn` and `dgn` have the patterns
+    the object was built for.
+    """
+
+    def __init__(self, Lxx, dhn, Ai, dgn, Ae):
+        nx = Lxx.shape[0]
+        ngn, ne = dgn.shape[1], Ae.shape[0]
+        n = nx + ngn + ne
+        self.Lxx, self.dhn, self.dgn = Lxx, dhn, dgn
+        L = Lxx.tocoo()
+        hk, ha, hb = _major_pairs(dhn)
+        lk, la, lb = _major_pairs(Ai)
+        gc = np.repeat(np.arange(ngn), np.diff(dgn.indptr))
+        E = Ae.tocoo()
+        rows = [L.row, dhn.indices[ha], Ai.indices[la],
+                dgn.indices, gc + nx, E.col, E.row + nx + ngn]
+        cols = [L.col, dhn.indices[hb], Ai.indices[lb],
+                gc + nx, dgn.indices, E.row + nx + ngn, E.col]
+        sizes = np.cumsum([0] + [len(r) for r in rows])
+        key = np.concatenate(cols).astype(np.int64) * n + np.concatenate(rows)
+        ukey, slot = np.unique(key, return_inverse=True)
+        self.nnz = len(ukey)
+        self.indices = (ukey % n).astype(np.int32)
+        self.indptr = np.r_[0, np.cumsum(np.bincount(ukey // n, minlength=n))].astype(np.int32)
+        self.shape = (n, n)
+        part = [slot[sizes[k]:sizes[k + 1]] for k in range(len(rows))]
+        self.sL, self.sH, self.sA = part[0], part[1], part[2]
+        self.sG = np.concatenate([part[3], part[4]])
+        self.hk, self.ha, self.hb = hk, ha, hb
+        self.lk, self.lprod = lk, Ai.data[la] * Ai.data[lb]
+        ## the linear equality part is constant
+        self.base = np.bincount(np.concatenate([part[5], part[6]]),
+                                weights=np.concatenate([E.data, E.data]), minlength=self.nnz)
+
+    def matches(self, Lxx, dhn, dgn):
+        """Whether the arguments have the patterns of this object"""
+        return _same_pattern(Lxx, self.Lxx) and _same_pattern(dhn, self.dhn) \
+            and _same_pattern(dgn, self.dgn)
+
+    def fill(self, Lxx, dhn, wn, wl, dgn):
+        """KKT matrix (CSC) for the given values and inequality weights"""
+        nnz = self.nnz
+        d = dhn.data
+        v = self.base + np.bincount(self.sL, weights=Lxx.data, minlength=nnz)
+        if len(self.hk):
+            v += np.bincount(self.sH, weights=wn[self.hk] * d[self.ha] * d[self.hb], minlength=nnz)
+        if len(self.lk):
+            v += np.bincount(self.sA, weights=wl[self.lk] * self.lprod, minlength=nnz)
+        if dgn.nnz:
+            v += np.bincount(self.sG, weights=np.concatenate([dgn.data, dgn.data]), minlength=nnz)
+        return csc_matrix((v, self.indices, self.indptr), self.shape)
 
 
 def _ninf(x):
@@ -355,17 +452,19 @@ def pips(f_fcn, x0=None, A=None, l=None, u=None, xmin=None, xmax=None,
             hn, gn, dhn, dgn = gh_fcn(x)
             hn = np.asarray(hn, dtype=float).ravel()
             gn = np.asarray(gn, dtype=float).ravel()
-            dhn = _sparse(dhn, (nx, len(hn)))
-            dgn = _sparse(dgn, (nx, len(gn)))
-            h = np.r_[hn, Ai @ x - bi]
-            g = np.r_[gn, Ae @ x - be]
-            dh = _Columns(dhn, AiT)
-            dg = _Columns(dgn, AeT)
+            ## CSC: one column per constraint, as the KKT pattern expects
+            dhn = _compressed(dhn, (nx, len(hn)), "csc").tocsc()
+            dgn = _compressed(dgn, (nx, len(gn)), "csc").tocsc()
+            h = np.concatenate([hn, Ai @ x - bi])
+            g = np.concatenate([gn, Ae @ x - be])
+            dh = _Columns(dhn, AiT, Ai)
+            dg = _Columns(dgn, AeT, Ae)
         else:
             hn = gn = np.zeros(0)
             h = Ai @ x - bi
             g = Ae @ x - be
-            dh, dg = _Columns(csr_matrix((nx, 0)), AiT), _Columns(csr_matrix((nx, 0)), AeT)
+            dh = _Columns(csc_matrix((nx, 0)), AiT, Ai)
+            dg = _Columns(csc_matrix((nx, 0)), AeT, Ae)
         return f, df, h, g, dh, dg, len(hn), len(gn)
 
     def constraints(x):
@@ -373,14 +472,16 @@ def pips(f_fcn, x0=None, A=None, l=None, u=None, xmin=None, xmax=None,
         f = f_fcn(x)[0] * cost_mult
         if nonlinear:
             hn, gn = gh_fcn(x)[:2]
-            h = np.r_[np.asarray(hn, dtype=float).ravel(), Ai @ x - bi]
-            g = np.r_[np.asarray(gn, dtype=float).ravel(), Ae @ x - be]
+            h = np.concatenate([np.asarray(hn, dtype=float).ravel(), Ai @ x - bi])
+            g = np.concatenate([np.asarray(gn, dtype=float).ravel(), Ae @ x - be])
         else:
             h = Ai @ x - bi
             g = Ae @ x - be
         return f, h, g
 
     # evaluate cost f(x0) and constraints g(x0), h(x0)
+    kkt_pattern = None
+    kkt_rebuilds = 0
     x = x0.copy()
     f, df, h, g, dh, dg, niqnln, neqnln = evaluate(x)
 
@@ -455,20 +556,30 @@ def pips(f_fcn, x0=None, A=None, l=None, u=None, xmin=None, xmax=None,
         else:
             _, _, d2f = f_fcn(x, True)      # cost
             Lxx = d2f * cost_mult
-        Lxx = _sparse(Lxx, (nx, nx))
+        Lxx = _compressed(Lxx, (nx, nx))
 
         zinv = 1.0 / z
-        if niq:
-            M = Lxx + dh.gram(mu * zinv)
-            N = Lx + dh @ (zinv * (mu * h + gamma * e))
+        N = Lx + dh @ (zinv * (mu * h + gamma * e)) if niq else Lx
+        ## KKT matrix on a pattern computed at the first iteration and
+        ## rebuilt if the patterns of Lxx or the constraint Jacobians
+        ## change; after two changes, assembled from sparse products each
+        ## iteration instead
+        if kkt_pattern is not None and not kkt_pattern.matches(Lxx, dh.A, dg.A):
+            kkt_pattern = None
+            kkt_rebuilds += 1
+        if kkt_pattern is None and kkt_rebuilds < 2:
+            kkt_pattern = _KKTPattern(Lxx, dh.A, Ai, dg.A, Ae)
+        if kkt_pattern is not None:
+            w = mu * zinv
+            K = kkt_pattern.fill(Lxx, dh.A, w[:niqnln], w[niqnln:], dg.A)
         else:
-            M = Lxx
-            N = Lx
-        if neq:
-            K = _kkt(M, dg.tocsr())
-        else:
-            K = csc_matrix(M)
-        dxdlam = linsolve(K, np.r_[-N, -g], linsolver or "SPSOLVE")
+            M = Lxx + dh.gram(mu * zinv) if niq else Lxx
+            K = _kkt(M, dg.tocsr()) if neq else csc_matrix(M)
+        ## spsolve (SuperLU, COLAMD ordering, partial pivoting) by default:
+        ## the power flow's symmetric mode with minimum degree ordering on
+        ## A'+A fills these matrices much more (16 times slower on
+        ## case2383wp); see _test/test_speed_guards.py
+        dxdlam = linsolve(K, np.concatenate([-N, -g]), linsolver or "SPSOLVE")
 
         if np.any(np.isnan(dxdlam)) or norm(dxdlam) > max_stepsize:
             if verbose:

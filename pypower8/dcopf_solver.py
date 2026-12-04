@@ -1,13 +1,13 @@
 # Copyright (c) 1996-2015 PSERC. All rights reserved.
 # Use of this source code is governed by a BSD-style
 # license that can be found in the LICENSE file.
+# pypower8 changes Copyright (c) 2026 Eudoxys Sciences LLC (see LICENSE).
 
 """Solves a DC optimal power flow.
 """
 
 from sys import stderr
 
-from copy import deepcopy
 
 from numpy import \
     array, zeros, ones, any, diag, r_, pi, inf, isnan, arange, c_, dot
@@ -27,6 +27,7 @@ from pypower8.cplex_options import cplex_options
 from pypower8.mosek_options import mosek_options
 from pypower8.gurobi_options import gurobi_options
 from pypower8.qps_pypower import qps_pypower
+from pypower8.loadcase import copy_case
 
 
 def dcopf_solver(om, ppopt, out_opt=None):
@@ -275,7 +276,7 @@ def dcopf_solver(om, ppopt, out_opt=None):
     mu = { 'var': {'l': muLB, 'u': muUB},
            'lin': {'l': mu_l, 'u': mu_u} }
 
-    results = deepcopy(ppc)
+    results = copy_case(ppc)  ## pypower8: faster than deepcopy for a case dict
     results["bus"], results["branch"], results["gen"], \
         results["om"], results["x"], results["mu"], results["f"] = \
             bus, branch, gen, om, x, mu, f

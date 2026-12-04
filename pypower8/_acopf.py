@@ -163,13 +163,14 @@ class ACOPF:
         gr = np.r_[r, r, nb + r, nb + r, self.gbus, nb + self.gbus]
         gc = np.r_[iVa[c], iVm[c], iVa[c], iVm[c], iPg, iQg]
         gs = np.r_[np.arange(4 * nnz), 4 * nnz + np.arange(ng), 4 * nnz + np.arange(ng)]
-        self.dg_tpl = Template(gr, gc, gs, (2 * nb, self.nx))
+        ## built as the transpose (nx x 2nb, CSC), the form pips uses
+        self.dg_tpl = Template(gc, gr, gs, (self.nx, 2 * nb), fmt="csc")
         self.dg_const = -np.ones(ng)
         if nl2:
             k = np.arange(nl2)
             hr = np.r_[k, k, k, k, nl2 + k, nl2 + k, nl2 + k, nl2 + k]
             hc = np.r_[iVa[f], iVa[t], iVm[f], iVm[t], iVa[f], iVa[t], iVm[f], iVm[t]]
-            self.dh_tpl = Template(hr, hc, np.arange(8 * nl2), (2 * nl2, self.nx))
+            self.dh_tpl = Template(hc, hr, np.arange(8 * nl2), (self.nx, 2 * nl2), fmt="csc")
 
         ## Hessian template: four bus blocks on the Ybus pattern, plus the
         ## diagonal cost terms on Pg and Qg
@@ -218,7 +219,7 @@ class ACOPF:
         nx = len(x)
         Pg = x[self.iPg]
         Qg = x[self.iQg]
-        xx = np.r_[Pg, Qg] * baseMVA
+        xx = np.concatenate([Pg, Qg]) * baseMVA
         ipol = self.ipol
         f = float(np.sum(totcost(self.gencost[ipol, :], xx[ipol]))) if len(ipol) else 0.0
         df = np.zeros(nx)
@@ -313,29 +314,29 @@ class ACOPF:
         else:
             Sd = self.Sdp
         mis = V * np.conj(Ibus) - Sbusg + Sd
-        g = np.r_[mis.real, mis.imag]
+        g = np.concatenate([mis.real, mis.imag])
 
         dVa, dVm = P.dS_dV_polar(V, Ibus)
         if self.zip:
             dVm[P.diag] += self.Sdi + 2 * Vm * self.Sdz
         dg = self.dg_tpl.fill(np.concatenate([dVa.real, dVm.real, dVa.imag, dVm.imag,
-                                              self.dg_const])).T
+                                              self.dg_const]))
 
         ## branch flow limits
         if self.nl2:
             Ff, Ft, dFf, dFt = self._flow_derivs(V, Vm)
             if self.flow_lim == FLOW_LIM_P:     ## signed real power (MATPOWER 'P')
-                h = np.r_[Ff - self.flow_max, Ft - self.flow_max]
+                h = np.concatenate([Ff - self.flow_max, Ft - self.flow_max])
                 vals = np.concatenate(list(dFf) + list(dFt))
             elif self.flow_lim == FLOW_LIM_P2:  ## real power squared (MATPOWER '2')
-                h = np.r_[Ff**2 - self.flow_max, Ft**2 - self.flow_max]
+                h = np.concatenate([Ff**2 - self.flow_max, Ft**2 - self.flow_max])
                 vals = np.concatenate([2 * Ff * d for d in dFf] + [2 * Ft * d for d in dFt])
             else:
-                h = np.r_[(Ff * np.conj(Ff)).real - self.flow_max,
-                          (Ft * np.conj(Ft)).real - self.flow_max]
+                h = np.concatenate([(Ff * np.conj(Ff)).real - self.flow_max,
+                                    (Ft * np.conj(Ft)).real - self.flow_max])
                 vals = np.concatenate([2 * (np.conj(Ff) * d).real for d in dFf] +
                                       [2 * (np.conj(Ft) * d).real for d in dFt])
-            dh = self.dh_tpl.fill(vals).T
+            dh = self.dh_tpl.fill(vals)
         else:
             h = np.zeros(0)
             dh = None
@@ -409,9 +410,9 @@ class ACOPF:
         for mu, F, own, Yo, Yx in ((muF, Ff, f, self.Yff, self.Yft), (muT, Ft, t, self.Ytf, self.Ytt)):
             lam = mu / 2 if self.flow_lim == FLOW_LIM_P else mu * np.conj(F)
             ## A = Ybr' diag(lam) Cbr: entries (f, own) and (t, own)
-            j = np.r_[f, t]
-            k = np.r_[own, own]
-            a = np.r_[np.conj(Yo) * lam, np.conj(Yx) * lam]
+            j = np.concatenate([f, t])
+            k = np.concatenate([own, own])
+            a = np.concatenate([np.conj(Yo) * lam, np.conj(Yx) * lam])
             p = np.searchsorted(self.keys, j.astype(np.int64) * nb + k)
             pt = self.tpos[p]
             Bv = np.conj(V[j]) * a * V[k]                   ## B = conj(diag V) A diag V

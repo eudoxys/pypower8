@@ -1,6 +1,6 @@
 # eudoxys/pypower8 — package design (draft 1)
 
-Status: draft, 2026-11-30 (first port: power flow and OPF core)
+Status: draft, 2026-11-30 (first port: power flow and OPF core); speed changes of issue #7 revised 2026-12-04
 
 ## Purpose
 
@@ -26,7 +26,7 @@ interfaces to external solvers.
 | 2 | Port the MATPOWER 8.1 **legacy core** (`runpf.m`, `opf.m`, `mips.m`, ...), not MP-Core. It maps one-to-one onto the PYPOWER modules. |
 | 3 | Where MATPOWER 8.1 changed results from MATPOWER 5 (Q limits keep gens in service, DC OPF sets Vm = 1, OPF start point, ZIP loads), follow MATPOWER 8.1 and list the change in the package docstring. |
 | 4 | Fix PYPOWER bugs that change results (integer array truncation, dropped `fparm`, unapplied sparse `A`/`N` reordering, crash when no branch has a flow limit) rather than reproduce them. |
-| 5 | Speed comes from building sparse structures once and filling values by gather or `bincount` (power flow Jacobian on the Ybus pattern, OPF Jacobian and Hessian templates), closed-form branch derivatives, and SuperLU with minimum degree ordering on A'+A for the power flow. No compiled extensions; numpy and scipy only. |
+| 5 | Speed comes from building sparse structures once and filling values by gather or `bincount` (power flow Jacobian on the Ybus pattern, OPF Jacobian and Hessian templates), closed-form branch derivatives, and SuperLU with minimum degree ordering on A'+A for the power flow. No compiled extensions; numpy and scipy only. The MIPS KKT matrix is filled on a pattern computed at the first iteration, and MIPS keeps `spsolve` (COLAMD) as its linear solver (issue #7, 2026-12-04). |
 | 6 | MATPOWER 8.1 option names are added to `ppoption` in PYPOWER style (`PF_CURRENT_BALANCE`, `PF_V_CARTESIAN`, `PF_NR_LIN_SOLVER`, `PF_MAX_IT_ZG`, `OPF_USE_VG`, `MIPS_STEP_CONTROL`, `MIPS_LINSOLVER`, `EXP_SYS_WIDE_ZIP_LOADS_PW/QW`); `PF_ALG` accepts MATPOWER names (`'NR-IC'`, `'FDXB'`, ...). `OPF_FLOW_LIM` accepts MATPOWER's `opf.flow_lim` letters; `1`/`'P'` is MATPOWER 8.1's signed, unsquared real power limit and `3`/`'2'` its squared one (PYPOWER's `1`). |
 | 7 | `loadcase` reads MATPOWER `.m` case files (and `.m.gz`) directly with a safe parser, so MATPOWER's test cases are used without conversion. The parser also applies the post-matrix statements MATPOWER data files use (idx names, scalar variables, `mpc.F(rows, cols) = expr`, `if` blocks) and raises on any other statement that changes the case data, so no file is read with its unit conversions skipped. |
 | 8 | Validation compares with MATPOWER 8.1 results computed by Octave (`_validate/make_reference.m`); the benchmark compares with PYPOWER 5.1 on identical case data. Both are run by hand, not in CI. |
@@ -98,9 +98,10 @@ forced to match.
 
 ## Known issues to handle
 
-- PYPOWER code still used in `ext2int`, `int2ext`, `opf_model`,
-  `opf_setup`, `dcopf_solver` makes copies and dense intermediates; the DC
-  OPF speedup is small until these are rewritten.
+- PYPOWER code is still used in `ext2int`, `int2ext`, `opf_model`,
+  `opf_setup`, and `dcopf_solver`. Issue #7 (2026-12-04) replaced their
+  dense linear constraint matrix and deep copies; the DC OPF is 1.4 to 2.6
+  times faster than before that change.
 - MATPOWER 8.1 defaults to MP-Core, whose results differ slightly from the
   legacy core (DC `Qg = 0`, OPF iteration counts). The reference data were
   generated with the default (MP-Core); the comparison skips `Qg` in DC runs.

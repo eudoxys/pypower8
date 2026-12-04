@@ -49,7 +49,7 @@ Update this file in the same PR that adds, moves, or deletes a file.
 | `pypower8/make*.py` | Ybus, Sbus, ZIP loads, B matrices, OPF constraint matrices | `makeSdzip.py` new |
 | `pypower8/d*_dV*.py` | power flow and branch flow derivatives | PYPOWER API |
 | `pypower8/opf_setup.py` | builds the OPF model | PYPOWER 5.1 + `OPF_USE_VG` |
-| `pypower8/opf_model.py` | OPF model class | PYPOWER 5.1, user cost fix |
+| `pypower8/opf_model.py` | OPF model class | PYPOWER 5.1, user cost fix, COO linear constraints; `_test/test_speed_guards.py` |
 | `pypower8/opf_execute.py` | runs the OPF solver | PYPOWER 5.1 |
 | `pypower8/opf_args.py` | OPF argument parsing | PYPOWER 5.1 |
 | `pypower8/opf_costfcn.py` | OPF cost (PYPOWER API) | not used by the MIPS solver |
@@ -57,7 +57,7 @@ Update this file in the same PR that adds, moves, or deletes a file.
 | `pypower8/opf_hessfcn.py` | OPF Hessian (PYPOWER API) | not used by the MIPS solver |
 | `pypower8/pipsopf_solver.py` | AC OPF with MIPS | MATPOWER 8.1 start point |
 | `pypower8/dcopf_solver.py` | DC OPF | sets Vm = 1 (MATPOWER 8.1) |
-| `pypower8/pips.py` | MIPS 1.5 interior point solver | |
+| `pypower8/pips.py` | MIPS 1.5 interior point solver | KKT matrix on a fixed pattern (`_KKTPattern`); `_test/test_speed_guards.py` |
 | `pypower8/pipsver.py` | MIPS version | |
 | `pypower8/qps_*.py` | QP solver interfaces | PYPOWER 5.1; only `qps_pips` tested |
 | `pypower8/ipoptopf_solver.py` | IPOPT AC OPF | PYPOWER 5.1, untested |
@@ -98,6 +98,7 @@ Update this file in the same PR that adds, moves, or deletes a file.
 | `pypower8/_test/test_compat.py` | PYPOWER 5.1.16 API compatibility | |
 | `pypower8/_test/test_mcase.py` | `.m` reader post-matrix statements (unit conversions) | |
 | `pypower8/_test/test_flow_lim.py` | `OPF_FLOW_LIM` types; `_acopf` vs `opf_consfcn`/`opf_hessfcn` vs finite differences | |
+| `pypower8/_test/test_speed_guards.py` | KKT pattern vs sparse products, MIPS default linear solver, COO linear constraints, `makeB` vs `makeYbus` | issue #7 |
 | `pypower8/_test/data/README.md` | test data provenance | |
 | `pypower8/_test/data/*.m` | MATPOWER test cases | curated, from MATPOWER 8.1 `lib/t` |
 | `pypower8/_test/data/*.mat` | MATPOWER reference solutions | curated, from MATPOWER 8.1 `lib/t` |

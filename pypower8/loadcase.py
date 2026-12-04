@@ -1,6 +1,7 @@
 # Copyright (c) 1996-2015 PSERC. All rights reserved.
 # Use of this source code is governed by a BSD-style
 # license that can be found in the LICENSE file.
+# pypower8 changes Copyright (c) 2026 Eudoxys Sciences LLC (see LICENSE).
 
 """Loads a PYPOWER case dictionary.
 """
@@ -264,6 +265,9 @@ def copy_case(case):
             out[key] = copy_case(value)
         elif isinstance(value, (str, int, float, bool)) or value is None:
             out[key] = value
+        elif isinstance(value, list) and \
+                all(isinstance(v, (str, int, float, bool)) or v is None for v in value):
+            out[key] = list(value)    ## e.g. bus_name: no need to deep-copy strings
         else:
             out[key] = deepcopy(value)
     return out
