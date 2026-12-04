@@ -67,6 +67,21 @@ so arras is not needed.
 
 	pytest pypower8/_test/test_compat.py
 
+test_dcline.py
+--------------
+
+Port of MATPOWER 8.1 `t_dcline.m` on `data/t_case9_dcline.m` and
+`data/case9.m`: AC and DC OPF with DC lines (flows, voltages, and
+multipliers), AC and DC power flow with DC lines and with equivalent bus
+injections, polynomial and piecewise linear DC line costs, `Qg` costs, and
+a generator bus connected only by a DC line. Values and tolerances are
+MATPOWER's. Also checks `add_userfcn`/`remove_userfcn` registration and
+errors, `toggle_dcline` `'status'` and errors, the PYPOWER 5.1.16
+signatures, `A`/`N` expansion in `ext2int`, and the `printpf` and
+`savecase` callbacks.
+
+	pytest pypower8/_test/test_dcline.py
+
 test_speed_guards.py
 --------------------
 

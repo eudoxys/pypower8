@@ -17,6 +17,7 @@ Update this file in the same PR that adds, moves, or deletes a file.
 - Change the AC OPF: `pypower8/_acopf.py` (constraints, derivatives, Hessian), `pipsopf_solver.py` (start point, results), `pips.py` (MIPS); test in `_test/test_opf_matpower.py`
 - Add a `ppoption` key: `pypower8/ppoption.py` (append; never rename keys)
 - Check PYPOWER API compatibility: `_test/test_compat.py` against `_test/data/pypower516_*.json`
+- Change the DC line model: `pypower8/toggle_dcline.py`; test in `_test/test_dcline.py`
 - Add a CLI option: `pypower8/cli.py`, `pypower8/__init__.py` Syntax section, `_test/test_cli.py`
 - Regenerate MATPOWER reference data: `pypower8/_validate/make_reference.m` (Octave + MATPOWER 8.1), then gzip the CSVs
 - Re-run validation or benchmark: `python -m pypower8._validate.validate_reference`, `python -m pypower8._validate.benchmark`; update `_validate/README.md`
@@ -68,7 +69,7 @@ Update this file in the same PR that adds, moves, or deletes a file.
 | `pypower8/i2e_*.py` | data reordering to external | |
 | `pypower8/get_reorder.py` | reordering helper | |
 | `pypower8/set_reorder.py` | reordering helper | |
-| `pypower8/idx_*.py` | column index constants | unchanged from PYPOWER |
+| `pypower8/idx_*.py` | column index constants | unchanged from PYPOWER; `idx_dcline` also has module constants |
 | `pypower8/case*.py` | PYPOWER 5.1 case files | unchanged data; `caseformat.py` is docs |
 | `pypower8/hasPQcap.py` | gen PQ capability test | |
 | `pypower8/isload.py` | dispatchable load test | |
@@ -77,6 +78,9 @@ Update this file in the same PR that adds, moves, or deletes a file.
 | `pypower8/totcost.py` | total generator cost | |
 | `pypower8/update_mupq.py` | PQ capability multipliers | |
 | `pypower8/run_userfcn.py` | user callbacks | |
+| `pypower8/add_userfcn.py` | register a user callback | MATPOWER 8.1 errors; `_test/test_dcline.py` |
+| `pypower8/remove_userfcn.py` | unregister a user callback | `_test/test_dcline.py` |
+| `pypower8/toggle_dcline.py` | DC line extension (userfcn callbacks) | MATPOWER 8.1; `_test/test_dcline.py` |
 | `pypower8/util.py` | helpers | PYPOWER 5.1 |
 | `pypower8/_acopf.py` | AC OPF constraints, derivatives, Hessian | fast path; `_test/test_opf_matpower.py` |
 | `pypower8/_jacobian.py` | power flow derivatives on the Ybus pattern | fast path |
@@ -98,9 +102,10 @@ Update this file in the same PR that adds, moves, or deletes a file.
 | `pypower8/_test/test_compat.py` | PYPOWER 5.1.16 API compatibility | |
 | `pypower8/_test/test_mcase.py` | `.m` reader post-matrix statements (unit conversions) | |
 | `pypower8/_test/test_flow_lim.py` | `OPF_FLOW_LIM` types; `_acopf` vs `opf_consfcn`/`opf_hessfcn` vs finite differences | |
+| `pypower8/_test/test_dcline.py` | MATPOWER `t_dcline` port; userfcn registration, PYPOWER signatures, DC line report and save | issue #9 |
 | `pypower8/_test/test_speed_guards.py` | KKT pattern vs sparse products, MIPS default linear solver, COO linear constraints, `makeB` vs `makeYbus` | issue #7 |
 | `pypower8/_test/data/README.md` | test data provenance | |
-| `pypower8/_test/data/*.m` | MATPOWER test cases | curated, from MATPOWER 8.1 `lib/t` |
+| `pypower8/_test/data/*.m` | MATPOWER test cases | curated, from MATPOWER 8.1 `lib/t` (and `case9.m` from `data`) |
 | `pypower8/_test/data/*.mat` | MATPOWER reference solutions | curated, from MATPOWER 8.1 `lib/t` |
 | `pypower8/_test/data/*.json` | arras._pypower API snapshot | generated from arras |
 | `pypower8/_validate/README.md` | validation and benchmark report | |

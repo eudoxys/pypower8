@@ -90,3 +90,23 @@ outputs
 outputs
 
     True 576.8923 15
+
+## DC lines
+
+    import numpy as np
+    from pypower8.runopf import runopf
+    from pypower8.ppoption import ppoption
+    from pypower8.case9 import case9
+    from pypower8.toggle_dcline import toggle_dcline
+    from pypower8.idx_dcline import PF, PT
+
+    ppc = case9()
+    # from bus 2 to bus 9, in service, flow limits 0 to 100 MW, loss 1 MW + 2%
+    ppc["dcline"] = np.array([[2, 9, 1, 0, 0, 0, 0, 1, 1, 0, 100, -50, 50, -50, 50, 1, 0.02]])
+    ppc = toggle_dcline(ppc, "on")
+    results = runopf(ppc, ppoption(VERBOSE=0, OUT_ALL=0))
+    print(results["success"], round(results["f"], 2), results["dcline"][:, [PF, PT]].round(2))
+
+outputs
+
+    True 5309.47 [[47.33 45.39]]

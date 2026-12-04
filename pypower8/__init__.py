@@ -93,6 +93,13 @@ user-defined linear constraints and costs (`A`, `l`, `u`, `N`, `fparm`,
 `H`, `Cw`). Constant impedance and current loads use the MATPOWER 8.1
 system-wide ZIP load options `EXP_SYS_WIDE_ZIP_LOADS_PW` and `_QW`.
 
+DC lines (`dcline` and `dclinecost` case fields, columns in
+`pypower8.idx_dcline`) are modeled by the MATPOWER 8.1 DC line extension:
+`pypower8.toggle_dcline.toggle_dcline(ppc, 'on')` registers userfcn
+callbacks (`pypower8.add_userfcn`) that represent each in-service DC line as
+two linked dummy generators in `runpf`, `rundcpf`, `runopf`, and
+`rundcopf`, and store the flows and multipliers in `results['dcline']`.
+
 Changes from PYPOWER 5.1.16 that can change results:
 
   - Integer case arrays are converted to float when loaded (PYPOWER
@@ -112,6 +119,16 @@ Changes from PYPOWER 5.1.16 that can change results:
     the end where the flow leaves the branch toward its limit binds.
     PYPOWER limited `Pf^2` and `Pt^2`, which binds both ends of a lossless
     branch at once; that limit is now `OPF_FLOW_LIM` 3 (`'2'`).
+  - The DC line extension (`toggle_dcline`) follows MATPOWER 8.1: it keeps
+    `Qg` costs aligned when DC lines are added, pads `dclinecost` columns,
+    expands user `A` and `N` matrices for the dummy generators, warns when a
+    loss can be negative within the flow limits, and accepts `'status'`.
+    PYPOWER 5.1.16 failed on `dclinecost` with more columns than `gencost`
+    and on out-of-service DC lines after an OPF.
+  - `add_userfcn` raises `ValueError` for an unknown stage or a callback
+    that is already registered, as MATPOWER 8.1 does; PYPOWER printed a
+    message and registered it again. `remove_userfcn` does nothing when the
+    callback is not registered.
 
 What is not promised
 --------------------
