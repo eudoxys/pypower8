@@ -70,6 +70,9 @@ The validation compares with MATPOWER 8.1 results stored in
 
 # Examples
 
+See [`examples/README.md`](examples/README.md) for a catalog of public
+MATPOWER and PYPOWER cases that `pypower8` reads, with download URLs.
+
 ## Command line
 
     pypower8 pf case9 -q
