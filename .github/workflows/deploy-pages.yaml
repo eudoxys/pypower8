@@ -31,7 +31,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     runs-on: ubuntu-24.04 # ubuntu-latest (26.04) has no python 3.12 builds yet
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     steps:
@@ -65,4 +65,15 @@ jobs:
           path: 'docs'
       - name: Deploy to GitHub Pages
         id: deployment
+        # deploy-pages can look up the github-pages artifact before the
+        # artifact API lists it ("No artifacts named github-pages were found"
+        # less than a second after a successful upload); retry once below
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Wait before retrying deployment
+        if: ${{ steps.deployment.outcome == 'failure' }}
+        run: sleep 60
+      - name: Retry deploy to GitHub Pages
+        id: deployment-retry
+        if: ${{ steps.deployment.outcome == 'failure' }}
         uses: actions/deploy-pages@v5
