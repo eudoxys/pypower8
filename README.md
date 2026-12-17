@@ -1,5 +1,6 @@
 [![Validation](https://github.com/eudoxys/pypower8/actions/workflows/validate.yaml/badge.svg)](https://github.com/eudoxys/pypower8/actions/workflows/validate.yaml)
 [![Documentation](https://github.com/eudoxys/pypower8/actions/workflows/deploy-pages.yaml/badge.svg)](https://github.com/eudoxys/pypower8/actions/workflows/deploy-pages.yaml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fwww.eudoxys.com%2Fpypower8%2Fcoverage%2Fbadge.json)](https://www.eudoxys.com/pypower8/coverage/)
 
 MATPOWER 8.1 power flow and optimal power flow in Python, API-compatible with PYPOWER
 
@@ -57,6 +58,16 @@ fixed behavior; the package documentation lists these differences.
 
 The tests need no network or credentials and run in about 5 seconds. See
 [`pypower8/_test/README.md`](pypower8/_test/README.md).
+
+## Test coverage
+
+    pip install pytest-cov
+    pytest --cov --cov-report=html   # report in htmlcov/
+
+CI measures coverage on every push and pull request to `main` (job summary
+and `coverage-report` artifact of the Validation workflow). The report for
+`main` is published at https://www.eudoxys.com/pypower8/coverage/ and feeds
+the Coverage badge above.
 
 ## Validate and benchmark
 
