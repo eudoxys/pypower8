@@ -11,7 +11,7 @@ dependencies = {file=["requirements.txt"]}
 
 [project]
 name = "pypower8"
-version = "26.12.0"
+version = "26.12.1"
 description = "MATPOWER 8.1 power flow and optimal power flow in Python, API-compatible with PYPOWER"
 authors = [
     {name = "David P. Chassin <dchassin@eudoxys.com>"},
